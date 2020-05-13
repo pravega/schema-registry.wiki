@@ -113,6 +113,14 @@ Create a new Group
 List all groups
 
 
+#### Parameters
+
+|Type|Name|Description|Schema|
+|---|---|---|---|
+|**Query**|**continuationToken**  <br>*optional*|Continuation token|string|
+|**Query**|**limit**  <br>*optional*|The numbers of items to return|integer|
+
+
 #### Responses
 
 |HTTP Code|Description|Schema|
@@ -159,7 +167,8 @@ List all groups
     "properties" : {
       "string" : "string"
     }
-  } ]
+  } ],
+  "continuationToken" : "string"
 }
 ```
 
@@ -383,7 +392,7 @@ Fetch the properties of an existing Group
 ```
 
 
-<a name="getEncodingId"></a>
+<a name="getencodingid"></a>
 ### PUT /groups/{groupName}/encodings
 
 #### Description
@@ -395,9 +404,9 @@ Fetch the properties of an existing Group
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
-|**Body**|**GetEncodingIdRequest**  <br>*required*|Get schema corresponding to the version|[GetEncodingIdRequest](#getEncodingId-getencodingidrequest)|
+|**Body**|**GetEncodingIdRequest**  <br>*required*|Get schema corresponding to the version|[GetEncodingIdRequest](#getencodingid-getencodingidrequest)|
 
-<a name="getEncodingId-getencodingidrequest"></a>
+<a name="getencodingid-getencodingidrequest"></a>
 **GetEncodingIdRequest**
 
 |Name|Description|Schema|
@@ -667,7 +676,7 @@ Fetch all schemas registered with the given schema name
 ```
 
 
-<a name="getLatestSchemaForSchemaName"></a>
+<a name="getlatestschemaforschemaname"></a>
 ### GET /groups/{groupName}/objects/{schemaName}/schemas/versions/latest
 
 #### Description
