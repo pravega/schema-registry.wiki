@@ -5,8 +5,10 @@
 ## Overview
 REST APIs for Pravega Schema Registry.
 
+
 ### Version information
 *Version* : 0.0.1
+
 
 ### URI scheme
 *BasePath* : /v1  
@@ -14,7 +16,6 @@ REST APIs for Pravega Schema Registry.
 
 
 ### Tags
-
 
 * Group : Group related APIs
 * Schema : Schema related APIs
@@ -597,7 +598,8 @@ Fetch the history of schema evolution of a Group
         "string" : "[schemavalidationrule](#schemavalidationrule)"
       }
     },
-    "timestamp" : 0
+    "timestamp" : 0,
+    "schemaString" : "string"
   } ]
 }
 ```
