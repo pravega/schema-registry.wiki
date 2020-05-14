@@ -5,16 +5,8 @@
 ## Overview
 REST APIs for Pravega Schema Registry.
 
-
 ### Version information
 *Version* : 0.0.1
-
-
-### License information
-*License* : Apache 2.0  
-*License URL* : http://www.apache.org/licenses/LICENSE-2.0  
-*Terms of service* : null
-
 
 ### URI scheme
 *BasePath* : /v1  
@@ -23,10 +15,10 @@ REST APIs for Pravega Schema Registry.
 
 ### Tags
 
-* Encoding : Encoding related APIs
+
 * Group : Group related APIs
 * Schema : Schema related APIs
-
+* Encoding : Encoding related APIs
 
 
 
@@ -125,7 +117,7 @@ List all groups
 
 |HTTP Code|Description|Schema|
 |---|---|---|
-|**200**|List of all groups|[GroupsList](#groupslist)|
+|**200**|List of all groups|[ListGroupsResponse](#listgroupsresponse)|
 |**500**|Internal server error while fetching the list of Groups|No Content|
 
 
@@ -152,22 +144,9 @@ List all groups
 ##### Response 200
 ```json
 {
-  "groups" : [ {
-    "groupName" : "string",
-    "schemaValidationRules" : {
-      "rules" : {
-        "string" : "[schemavalidationrule](#schemavalidationrule)"
-      }
-    },
-    "schemaType" : {
-      "schemaType" : "string",
-      "customTypeName" : "string"
-    },
-    "versionBySchemaName" : true,
-    "properties" : {
-      "string" : "string"
-    }
-  } ],
+  "groups" : {
+    "string" : "[groupproperties](#groupproperties)"
+  },
   "continuationToken" : "string"
 }
 ```
@@ -219,7 +198,6 @@ Fetch the properties of an existing Group
 ##### Response 200
 ```json
 {
-  "groupName" : "string",
   "schemaValidationRules" : {
     "rules" : {
       "string" : "[schemavalidationrule](#schemavalidationrule)"
@@ -551,11 +529,11 @@ Fetch the properties of an existing Group
 ```
 
 
-<a name="getobjects"></a>
-### GET /groups/{groupName}/objects
+<a name="getgrouphistory"></a>
+### GET /groups/{groupName}/history
 
 #### Description
-Fetch all object types under a Group. This api will return schema types.
+Fetch the history of schema evolution of a Group
 
 
 #### Parameters
@@ -569,7 +547,7 @@ Fetch all object types under a Group. This api will return schema types.
 
 |HTTP Code|Description|Schema|
 |---|---|---|
-|**200**|List of object types under the group|[ObjectsList](#objectslist)|
+|**200**|Found Group history|[GroupHistory](#grouphistory)|
 |**404**|Group with given name not found|No Content|
 |**500**|Internal server error while fetching Group details|No Content|
 
@@ -581,14 +559,14 @@ Fetch all object types under a Group. This api will return schema types.
 
 #### Tags
 
-* Schema
+* Group
 
 
 #### Example HTTP request
 
 ##### Request path
 ```
-/groups/string/objects
+/groups/string/history
 ```
 
 
@@ -597,59 +575,7 @@ Fetch all object types under a Group. This api will return schema types.
 ##### Response 200
 ```json
 {
-  "objects" : [ "string" ]
-}
-```
-
-
-<a name="getobjectschemas"></a>
-### GET /groups/{groupName}/objects/{objectName}/schemas/versions
-
-#### Description
-Fetch all schemas registered with the given schema name
-
-
-#### Parameters
-
-|Type|Name|Description|Schema|
-|---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-|**Path**|**objectName**  <br>*required*|Object type|string|
-
-
-#### Responses
-
-|HTTP Code|Description|Schema|
-|---|---|---|
-|**200**|Versioned history of schemas registered under the group of specified schema type|[SchemaList](#schemalist)|
-|**404**|Group with given name not found|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
-
-
-#### Produces
-
-* `application/json`
-
-
-#### Tags
-
-* Schema
-
-
-#### Example HTTP request
-
-##### Request path
-```
-/groups/string/objects/string/schemas/versions
-```
-
-
-#### Example HTTP response
-
-##### Response 200
-```json
-{
-  "schemas" : [ {
+  "history" : [ {
     "schemaInfo" : {
       "schemaName" : "string",
       "schemaType" : {
@@ -670,75 +596,9 @@ Fetch all schemas registered with the given schema name
       "rules" : {
         "string" : "[schemavalidationrule](#schemavalidationrule)"
       }
-    }
-  } ]
-}
-```
-
-
-<a name="getlatestschemaforschemaname"></a>
-### GET /groups/{groupName}/objects/{schemaName}/schemas/versions/latest
-
-#### Description
-Fetch the properties of an existing Group
-
-
-#### Parameters
-
-|Type|Name|Description|Schema|
-|---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-|**Path**|**schemaName**  <br>*required*|Object type|string|
-
-
-#### Responses
-
-|HTTP Code|Description|Schema|
-|---|---|---|
-|**200**|Found latest schema in name|[SchemaWithVersion](#schemawithversion)|
-|**404**|Group with given name not found|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
-
-
-#### Produces
-
-* `application/json`
-
-
-#### Tags
-
-* Schema
-
-
-#### Example HTTP request
-
-##### Request path
-```
-/groups/string/objects/string/schemas/versions/latest
-```
-
-
-#### Example HTTP response
-
-##### Response 200
-```json
-{
-  "schemaInfo" : {
-    "schemaName" : "string",
-    "schemaType" : {
-      "schemaType" : "string",
-      "customTypeName" : "string"
     },
-    "schemaData" : "string",
-    "properties" : {
-      "string" : "string"
-    }
-  },
-  "version" : {
-    "schemaName" : "string",
-    "version" : 0,
-    "ordinal" : 0
-  }
+    "timestamp" : 0
+  } ]
 }
 ```
 
@@ -864,8 +724,59 @@ update schema validation rules of an existing Group
 ```
 
 
+<a name="getschemanames"></a>
+### GET /groups/{groupName}/schemas
+
+#### Description
+Fetch all different objects identified by schema names under a Group. This api will return schema types.
+
+
+#### Parameters
+
+|Type|Name|Description|Schema|
+|---|---|---|---|
+|**Path**|**groupName**  <br>*required*|Group name|string|
+
+
+#### Responses
+
+|HTTP Code|Description|Schema|
+|---|---|---|
+|**200**|List of objects identified by schema names under the group|[SchemaNamesList](#schemanameslist)|
+|**404**|Group with given name not found|No Content|
+|**500**|Internal server error while fetching Group details|No Content|
+
+
+#### Produces
+
+* `application/json`
+
+
+#### Tags
+
+* Schema
+
+
+#### Example HTTP request
+
+##### Request path
+```
+/groups/string/schemas
+```
+
+
+#### Example HTTP response
+
+##### Response 200
+```json
+{
+  "objects" : [ "string" ]
+}
+```
+
+
 <a name="addschematogroupifabsent"></a>
-### POST /groups/{groupName}/schemas
+### POST /groups/{groupName}/schemas/versions
 
 #### Description
 adds a new schema to the group
@@ -916,7 +827,7 @@ adds a new schema to the group
 
 ##### Request path
 ```
-/groups/string/schemas
+/groups/string/schemas/versions
 ```
 
 
@@ -950,8 +861,76 @@ adds a new schema to the group
 ```
 
 
+<a name="getgroupschemas"></a>
+### GET /groups/{groupName}/schemas/versions
+
+#### Description
+Fetch the properties of an existing Group
+
+
+#### Parameters
+
+|Type|Name|Description|Schema|
+|---|---|---|---|
+|**Path**|**groupName**  <br>*required*|Group name|string|
+
+
+#### Responses
+
+|HTTP Code|Description|Schema|
+|---|---|---|
+|**200**|Versioned history of schemas registered under the group|[SchemaVersionsList](#schemaversionslist)|
+|**404**|Group with given name not found|No Content|
+|**500**|Internal server error while fetching Group details|No Content|
+
+
+#### Produces
+
+* `application/json`
+
+
+#### Tags
+
+* Schema
+
+
+#### Example HTTP request
+
+##### Request path
+```
+/groups/string/schemas/versions
+```
+
+
+#### Example HTTP response
+
+##### Response 200
+```json
+{
+  "schemas" : [ {
+    "schemaInfo" : {
+      "schemaName" : "string",
+      "schemaType" : {
+        "schemaType" : "string",
+        "customTypeName" : "string"
+      },
+      "schemaData" : "string",
+      "properties" : {
+        "string" : "string"
+      }
+    },
+    "version" : {
+      "schemaName" : "string",
+      "version" : 0,
+      "ordinal" : 0
+    }
+  } ]
+}
+```
+
+
 <a name="canread"></a>
-### POST /groups/{groupName}/schemas/canRead
+### POST /groups/{groupName}/schemas/versions/canRead
 
 #### Description
 check if given schema can be used for reads subject to compatibility policy in the schema validation rules.
@@ -1000,7 +979,7 @@ check if given schema can be used for reads subject to compatibility policy in t
 
 ##### Request path
 ```
-/groups/string/schemas/canRead
+/groups/string/schemas/versions/canRead
 ```
 
 
@@ -1018,157 +997,6 @@ check if given schema can be used for reads subject to compatibility policy in t
       "string" : "string"
     }
   }
-}
-```
-
-
-<a name="validate"></a>
-### POST /groups/{groupName}/schemas/validate
-
-#### Description
-check if given schema is compatible with schemas in the registry for current policy setting.
-
-
-#### Parameters
-
-|Type|Name|Description|Schema|
-|---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-|**Body**|**ValidateRequest**  <br>*required*|Checks if schema is valid with respect to supplied validation rules|[ValidateRequest](#validate-validaterequest)|
-
-<a name="validate-validaterequest"></a>
-**ValidateRequest**
-
-|Name|Description|Schema|
-|---|---|---|
-|**schemaInfo**  <br>*optional*|**Example** : `"[schemainfo](#schemainfo)"`|[SchemaInfo](#schemainfo)|
-|**validationRules**  <br>*optional*|**Example** : `"[schemavalidationrules](#schemavalidationrules)"`|[SchemaValidationRules](#schemavalidationrules)|
-
-
-#### Responses
-
-|HTTP Code|Description|Schema|
-|---|---|---|
-|**200**|Schema is valid|No Content|
-|**404**|Group with given name not found|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
-
-
-#### Consumes
-
-* `application/json`
-
-
-#### Produces
-
-* `application/json`
-
-
-#### Tags
-
-* Schema
-
-
-#### Example HTTP request
-
-##### Request path
-```
-/groups/string/schemas/validate
-```
-
-
-##### Request body
-```json
-{
-  "schemaInfo" : {
-    "schemaName" : "string",
-    "schemaType" : {
-      "schemaType" : "string",
-      "customTypeName" : "string"
-    },
-    "schemaData" : "string",
-    "properties" : {
-      "string" : "string"
-    }
-  },
-  "validationRules" : {
-    "rules" : {
-      "string" : "[schemavalidationrule](#schemavalidationrule)"
-    }
-  }
-}
-```
-
-
-<a name="getgroupschemas"></a>
-### GET /groups/{groupName}/schemas/versions
-
-#### Description
-Fetch the properties of an existing Group
-
-
-#### Parameters
-
-|Type|Name|Description|Schema|
-|---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-
-
-#### Responses
-
-|HTTP Code|Description|Schema|
-|---|---|---|
-|**200**|Versioned history of schemas registered under the group|[SchemaList](#schemalist)|
-|**404**|Group with given name not found|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
-
-
-#### Produces
-
-* `application/json`
-
-
-#### Tags
-
-* Schema
-
-
-#### Example HTTP request
-
-##### Request path
-```
-/groups/string/schemas/versions
-```
-
-
-#### Example HTTP response
-
-##### Response 200
-```json
-{
-  "schemas" : [ {
-    "schemaInfo" : {
-      "schemaName" : "string",
-      "schemaType" : {
-        "schemaType" : "string",
-        "customTypeName" : "string"
-      },
-      "schemaData" : "string",
-      "properties" : {
-        "string" : "string"
-      }
-    },
-    "version" : {
-      "schemaName" : "string",
-      "version" : 0,
-      "ordinal" : 0
-    },
-    "validationRules" : {
-      "rules" : {
-        "string" : "[schemavalidationrule](#schemavalidationrule)"
-      }
-    }
-  } ]
 }
 ```
 
@@ -1239,8 +1067,86 @@ Fetch the properties of an existing Group
 ```
 
 
+<a name="validate"></a>
+### POST /groups/{groupName}/schemas/versions/validate
+
+#### Description
+check if given schema is compatible with schemas in the registry for current policy setting.
+
+
+#### Parameters
+
+|Type|Name|Description|Schema|
+|---|---|---|---|
+|**Path**|**groupName**  <br>*required*|Group name|string|
+|**Body**|**ValidateRequest**  <br>*required*|Checks if schema is valid with respect to supplied validation rules|[ValidateRequest](#validate-validaterequest)|
+
+<a name="validate-validaterequest"></a>
+**ValidateRequest**
+
+|Name|Description|Schema|
+|---|---|---|
+|**schemaInfo**  <br>*optional*|**Example** : `"[schemainfo](#schemainfo)"`|[SchemaInfo](#schemainfo)|
+|**validationRules**  <br>*optional*|**Example** : `"[schemavalidationrules](#schemavalidationrules)"`|[SchemaValidationRules](#schemavalidationrules)|
+
+
+#### Responses
+
+|HTTP Code|Description|Schema|
+|---|---|---|
+|**200**|Schema is valid|No Content|
+|**404**|Group with given name not found|No Content|
+|**500**|Internal server error while fetching Group details|No Content|
+
+
+#### Consumes
+
+* `application/json`
+
+
+#### Produces
+
+* `application/json`
+
+
+#### Tags
+
+* Schema
+
+
+#### Example HTTP request
+
+##### Request path
+```
+/groups/string/schemas/versions/validate
+```
+
+
+##### Request body
+```json
+{
+  "schemaInfo" : {
+    "schemaName" : "string",
+    "schemaType" : {
+      "schemaType" : "string",
+      "customTypeName" : "string"
+    },
+    "schemaData" : "string",
+    "properties" : {
+      "string" : "string"
+    }
+  },
+  "validationRules" : {
+    "rules" : {
+      "string" : "[schemavalidationrule](#schemavalidationrule)"
+    }
+  }
+}
+```
+
+
 <a name="getschemaversion"></a>
-### POST /groups/{groupName}/schemas/versions/schema
+### POST /groups/{groupName}/schemas/versions/version
 
 #### Description
 Get the version for the schema if it is registered.
@@ -1289,7 +1195,7 @@ Get the version for the schema if it is registered.
 
 ##### Request path
 ```
-/groups/string/schemas/versions/schema
+/groups/string/schemas/versions/version
 ```
 
 
@@ -1324,7 +1230,7 @@ Get the version for the schema if it is registered.
 
 
 <a name="getschemafromversion"></a>
-### GET /groups/{groupName}/schemas/versions/{version}
+### GET /groups/{groupName}/schemas/versions/{versionOrdinal}
 
 #### Description
 Fetch the properties of an existing Group
@@ -1361,7 +1267,7 @@ Fetch the properties of an existing Group
 
 ##### Request path
 ```
-/groups/string/schemas/versions/0
+/groups/string/schemas/versions/{versionOrdinal}
 ```
 
 
@@ -1378,6 +1284,142 @@ Fetch the properties of an existing Group
   "schemaData" : "string",
   "properties" : {
     "string" : "string"
+  }
+}
+```
+
+
+<a name="getschemasforschemaname"></a>
+### GET /groups/{groupName}/schemas/{schemaName}/versions
+
+#### Description
+Fetch all schemas registered with the given schema name
+
+
+#### Parameters
+
+|Type|Name|Description|Schema|
+|---|---|---|---|
+|**Path**|**groupName**  <br>*required*|Group name|string|
+|**Path**|**schemaName**  <br>*required*|Schema name|string|
+
+
+#### Responses
+
+|HTTP Code|Description|Schema|
+|---|---|---|
+|**200**|Versioned history of schemas registered under the group of specified schema type|[SchemaVersionsList](#schemaversionslist)|
+|**404**|Group with given name not found|No Content|
+|**500**|Internal server error while fetching Group details|No Content|
+
+
+#### Produces
+
+* `application/json`
+
+
+#### Tags
+
+* Schema
+
+
+#### Example HTTP request
+
+##### Request path
+```
+/groups/string/schemas/string/versions
+```
+
+
+#### Example HTTP response
+
+##### Response 200
+```json
+{
+  "schemas" : [ {
+    "schemaInfo" : {
+      "schemaName" : "string",
+      "schemaType" : {
+        "schemaType" : "string",
+        "customTypeName" : "string"
+      },
+      "schemaData" : "string",
+      "properties" : {
+        "string" : "string"
+      }
+    },
+    "version" : {
+      "schemaName" : "string",
+      "version" : 0,
+      "ordinal" : 0
+    }
+  } ]
+}
+```
+
+
+<a name="getlatestschemaforschemaname"></a>
+### GET /groups/{groupName}/schemas/{schemaName}/versions/latest
+
+#### Description
+Fetch the properties of an existing Group
+
+
+#### Parameters
+
+|Type|Name|Description|Schema|
+|---|---|---|---|
+|**Path**|**groupName**  <br>*required*|Group name|string|
+|**Path**|**schemaName**  <br>*required*|Schema name|string|
+
+
+#### Responses
+
+|HTTP Code|Description|Schema|
+|---|---|---|
+|**200**|Found latest schema in name|[SchemaWithVersion](#schemawithversion)|
+|**404**|Group with given name not found|No Content|
+|**500**|Internal server error while fetching Group details|No Content|
+
+
+#### Produces
+
+* `application/json`
+
+
+#### Tags
+
+* Schema
+
+
+#### Example HTTP request
+
+##### Request path
+```
+/groups/string/schemas/string/versions/latest
+```
+
+
+#### Example HTTP response
+
+##### Response 200
+```json
+{
+  "schemaInfo" : {
+    "schemaName" : "string",
+    "schemaType" : {
+      "schemaType" : "string",
+      "customTypeName" : "string"
+    },
+    "schemaData" : "string",
+    "properties" : {
+      "string" : "string"
+    }
+  },
+  "version" : {
+    "schemaName" : "string",
+    "version" : 0,
+    "ordinal" : 0
   }
 }
 ```
