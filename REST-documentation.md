@@ -778,7 +778,7 @@ Fetch all different objects identified by schema names under a Group. This api w
 ```
 
 
-<a name="addschematogroup"></a>
+<a name="addschema"></a>
 ### POST /groups/{groupName}/schemas/versions
 
 #### Description
@@ -790,10 +790,10 @@ Adds a new schema to the group
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
-|**Body**|**AddSchemaToGroupRequest**  <br>*required*|Add new schema to group|[AddSchemaToGroupRequest](#addschematogroup-addschematogrouprequest)|
+|**Body**|**AddSchemaRequest**  <br>*required*|Add new schema to group|[AddSchemaRequest](#addschema-addschemarequest)|
 
-<a name="addschematogroup-addschematogrouprequest"></a>
-**AddSchemaToGroupRequest**
+<a name="addschema-addschemarequest"></a>
+**AddSchemaRequest**
 
 |Name|Description|Schema|
 |---|---|---|
@@ -864,7 +864,7 @@ Adds a new schema to the group
 ```
 
 
-<a name="getgroupschemas"></a>
+<a name="getschemas"></a>
 ### GET /groups/{groupName}/schemas/versions
 
 #### Description
@@ -1074,7 +1074,7 @@ Fetch the properties of an existing Group
 ### POST /groups/{groupName}/schemas/versions/search
 
 #### Description
-Get the version for the schema if it is registered. It does not automatically register the schema. To add new schema use addSchemaToGroup
+Get the version for the schema if it is registered. It does not automatically register the schema. To add new schema use addSchema
 
 
 #### Parameters
