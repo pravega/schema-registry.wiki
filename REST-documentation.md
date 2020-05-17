@@ -1459,19 +1459,6 @@ Metadata for a group.
 | versionBySchemaName | boolean | Flag to indicate whether to version schemas within the group by schema name. If set to true, addSchema will only validate against schemas that have the same schema name. | Yes |
 | properties | object | User defined Key value strings. | No |
 
-Only rule supported currently is Compatibility. 
-```
-{
-	"Compatibility" : {
-		"rule": {
-			"name" : "Compatibility",
-			"policy":"Backward",
-			"backwardTill" : null,
-			"forwardTill" : null,
-		}
-	}
-}
-```
 #### SchemaType
 
 Schema type enum that lists different schema types supported by the service. To use additional Schema Type, use schemaType.Custom and supply customTypeName.
@@ -1480,6 +1467,15 @@ Schema type enum that lists different schema types supported by the service. To 
 | ---- | ---- | ----------- | -------- |
 | schemaType | string |  | Yes |
 | customTypeName | string |  | No |
+
+```
+enum: 
+  - Avro
+  - Protobuf
+  - Json
+  - Any
+  - Custom
+```
 
 #### SchemaInfo
 
@@ -1529,6 +1525,14 @@ Type of codec. For custom codec use codecType.Custom with customTypeName and opt
 | customTypeName | string | Custom type name when codecType.custom is chosen. | No |
 | properties | object | Optional additional key value string for codecType.cusom. | No |
 
+Codec Type enum:
+```
+enum:
+  - None
+  - Snappy
+  - Gzip
+  - Custom
+```
 #### EncodingId
 
 Encoding id that uniquely identifies a schema version and codec pair.
@@ -1558,13 +1562,28 @@ Schema Compatibility validation rule.
 | backwardTill | [VersionInfo](#versioninfo) | Version for backward till if policy is BackwardTill or BackwardAndForwardTill. | No |
 | forwardTill | [VersionInfo](#versioninfo) | Version for forward till if policy is ForwardTill or BackwardAndForwardTill. | No |
 
+Policy enum:
+```
+        enum:
+          - AllowAny
+          - DenyAll
+          - Backward
+          - Forward
+          - ForwardTransitive
+          - BackwardTransitive
+          - BackwardTill
+          - ForwardTill
+          - BackwardAndForwardTill
+          - Full
+          - FullTransitive
+```
 #### SchemaValidationRules
 
 Schema validation rules to be applied for new schema addition. Currently only one rule is supported - Compatibility.
 
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
-| rules | object |  | No |
+| rules | object | [SchemaValidationRule](#schemavalidationrule) | No |
 
 #### SchemaValidationRule
 
@@ -1573,6 +1592,20 @@ Schema validation rule base class.
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
 | rule |  | Specific schema validation rule. The only rule we have presently is Compatibility. The "name" is used to identify specific Rule type. The only rule supported in this is Compatibility. | Yes |
+
+Only rule supported currently is Compatibility. 
+```
+{
+	"Compatibility" : {
+		"rule": {
+			"name" : "Compatibility",
+			"policy":[CompatibilityPolicyEnum](#compatibilitypolicyenum),
+			"backwardTill" : [VersionInfo](#versioninfo),
+			"forwardTill" : [VersionInfo](#versioninfo),
+		}
+	}
+}
+```
 
 #### CodecsList
 
