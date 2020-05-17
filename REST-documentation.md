@@ -89,7 +89,7 @@ Create a new Group
   },
   "validationRules" : {
     "rules" : {
-      "string" : "[schemavalidationrule](#schemavalidationrule)"
+      "string" : "```[schemavalidationrule](#schemavalidationrule)```"
     }
   },
   "properties" : {
