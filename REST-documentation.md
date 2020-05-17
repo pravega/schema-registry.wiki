@@ -1459,6 +1459,19 @@ Metadata for a group.
 | versionBySchemaName | boolean | Flag to indicate whether to version schemas within the group by schema name. If set to true, addSchema will only validate against schemas that have the same schema name. | Yes |
 | properties | object | User defined Key value strings. | No |
 
+Only rule supported currently is Compatibility. 
+```
+{
+	"Compatibility" : {
+		"rule": {
+			"name" : "Compatibility",
+			"policy":"Backward",
+			"backwardTill" : null,
+			"forwardTill" : null,
+		}
+	}
+}
+```
 #### SchemaType
 
 Schema type enum that lists different schema types supported by the service. To use additional Schema Type, use schemaType.Custom and supply customTypeName.
