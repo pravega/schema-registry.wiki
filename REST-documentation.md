@@ -1468,8 +1468,8 @@ Schema type enum that lists different schema types supported by the service. To 
 | schemaType | string |  | Yes |
 | customTypeName | string |  | No |
 
+Schema Type enum:
 ```
-enum: 
   - Avro
   - Protobuf
   - Json
@@ -1527,7 +1527,6 @@ Type of codec. For custom codec use codecType.Custom with customTypeName and opt
 
 Codec Type enum:
 ```
-enum:
   - None
   - Snappy
   - Gzip
@@ -1564,18 +1563,17 @@ Schema Compatibility validation rule.
 
 Policy enum:
 ```
-        enum:
-          - AllowAny
-          - DenyAll
-          - Backward
-          - Forward
-          - ForwardTransitive
-          - BackwardTransitive
-          - BackwardTill
-          - ForwardTill
-          - BackwardAndForwardTill
-          - Full
-          - FullTransitive
+  - AllowAny
+  - DenyAll
+  - Backward
+  - Forward
+  - ForwardTransitive
+  - BackwardTransitive
+  - BackwardTill
+  - ForwardTill
+  - BackwardAndForwardTill
+  - Full
+  - FullTransitive
 ```
 #### SchemaValidationRules
 
