@@ -46,9 +46,9 @@ Create a new Group
 |Name|Description|Schema|
 |---|---|---|
 |**groupName**  <br>*required*|**Example** : `"string"`|string|
-|**properties**  <br>*optional*|**Example** : `{<br>  "string" : "string"<br>}`|< string, string > map|
-|**schemaType**  <br>*required*|**Example** : `"[schematype](#schematype)"`|[SchemaType](#schematype)|
-|**validationRules**  <br>*required*|**Example** : `"[schemavalidationrules](#schemavalidationrules)"`|[SchemaValidationRules](#schemavalidationrules)|
+|**properties**  <br>*optional*|**Example** : `{ "string" : "string"}`|< string, string > map|
+|**schemaType**  <br>*required*|**Example** : "[schematype](#schematype)"|[SchemaType](#schematype)|
+|**validationRules**  <br>*required*|**Example** : "[schemavalidationrules](#schemavalidationrules)"|[SchemaValidationRules](#schemavalidationrules)|
 |**versionBySchemaName**  <br>*required*|**Example** : `true`|boolean|
 
 
@@ -391,8 +391,8 @@ Fetch the properties of an existing Group
 
 |Name|Description|Schema|
 |---|---|---|
-|**codecType**  <br>*required*|**Example** : `"[codectype](#codectype)"`|[CodecType](#codectype)|
-|**versionInfo**  <br>*required*|**Example** : `"[versioninfo](#versioninfo)"`|[VersionInfo](#versioninfo)|
+|**codecType**  <br>*required*|**Example** : "[codectype](#codectype)"|[CodecType](#codectype)|
+|**versionInfo**  <br>*required*|**Example** : "[versioninfo](#versioninfo)"|[VersionInfo](#versioninfo)|
 
 
 #### Responses
@@ -797,7 +797,7 @@ Adds a new schema to the group
 
 |Name|Description|Schema|
 |---|---|---|
-|**schemaInfo**  <br>*required*|**Example** : `"[schemainfo](#schemainfo)"`|[SchemaInfo](#schemainfo)|
+|**schemaInfo**  <br>*required*|**Example** : "[schemainfo](#schemainfo)"|[SchemaInfo](#schemainfo)|
 
 
 #### Responses
@@ -951,7 +951,7 @@ Checks if given schema can be used for reads subject to compatibility policy in 
 
 |Name|Description|Schema|
 |---|---|---|
-|**schemaInfo**  <br>*required*|**Example** : `"[schemainfo](#schemainfo)"`|[SchemaInfo](#schemainfo)|
+|**schemaInfo**  <br>*required*|**Example** : "[schemainfo](#schemainfo)"|[SchemaInfo](#schemainfo)|
 
 
 #### Responses
@@ -1089,7 +1089,7 @@ Get the version for the schema if it is registered. It does not automatically re
 
 |Name|Description|Schema|
 |---|---|---|
-|**schemaInfo**  <br>*required*|**Example** : `"[schemainfo](#schemainfo)"`|[SchemaInfo](#schemainfo)|
+|**schemaInfo**  <br>*required*|**Example** : "[schemainfo](#schemainfo)"|[SchemaInfo](#schemainfo)|
 
 
 #### Responses
@@ -1173,8 +1173,8 @@ Checks if given schema is compatible with schemas in the registry for current po
 
 |Name|Description|Schema|
 |---|---|---|
-|**schemaInfo**  <br>*required*|**Example** : `"[schemainfo](#schemainfo)"`|[SchemaInfo](#schemainfo)|
-|**validationRules**  <br>*optional*|**Example** : `"[schemavalidationrules](#schemavalidationrules)"`|[SchemaValidationRules](#schemavalidationrules)|
+|**schemaInfo**  <br>*required*|**Example** : "[schemainfo](#schemainfo)"|[SchemaInfo](#schemainfo)|
+|**validationRules**  <br>*optional*|**Example** : "[schemavalidationrules](#schemavalidationrules)"|[SchemaValidationRules](#schemavalidationrules)|
 
 
 #### Responses
