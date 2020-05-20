@@ -49,7 +49,7 @@ Create a new Group
 |**properties**  <br>*optional*|**Example** : `{ "string" : "string"}`|< string, string > map|
 |**schemaType**  <br>*required*|**Example** : "[SchemaType](#schematype)"|[SchemaType](#schematype)|
 |**validationRules**  <br>*required*|**Example** : "[SchemaValidationRules](#schemavalidationrules)"|[SchemaValidationRules](#schemavalidationrules)|
-|**versionBySchemaName**  <br>*required*|**Example** : `true`|boolean|
+|**versionedBySchemaName**  <br>*required*|**Example** : `true`|boolean|
 
 
 #### Responses
@@ -95,7 +95,7 @@ Create a new Group
   "properties" : {
     "string" : "string"
   },
-  "versionBySchemaName" : true
+  "versionedBySchemaName" : true
 }
 ```
 
@@ -209,7 +209,7 @@ Fetch the properties of an existing Group
       "string" : "[schemavalidationrule](#schemavalidationrule)"
     }
   },
-  "versionBySchemaName" : true,
+  "versionedBySchemaName" : true,
   "properties" : {
     "string" : "string"
   }
@@ -1456,7 +1456,7 @@ Metadata for a group.
 | ---- | ---- | ----------- | -------- |
 | schemaType | [SchemaType](#schematype) | Schema type for the group. | Yes |
 | schemaValidationRules | [SchemaValidationRules](#schemavalidationrules) | Validation rules to apply while registering new schema. | Yes |
-| versionBySchemaName | boolean | Flag to indicate whether to version schemas within the group by schema name. If set to true, addSchema will only validate against schemas that have the same schema name. | Yes |
+| versionedBySchemaName | boolean | Flag to indicate whether to version schemas within the group by schema name. If set to true, addSchema will only validate against schemas that have the same schema name. | Yes |
 | properties | object | User defined Key value strings. | No |
 
 #### SchemaType
