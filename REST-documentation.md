@@ -1075,7 +1075,7 @@ Get latest schema for the group.
 
 
 <a name="getschemaversion"></a>
-### POST /groups/{groupName}/schemas/versions/search
+### POST /groups/{groupName}/schemas/versions/find
 
 #### Description
 Get the version for the schema if it is registered. It does not automatically register the schema. To add new schema use addSchema
@@ -1124,7 +1124,7 @@ Get the version for the schema if it is registered. It does not automatically re
 
 ##### Request path
 ```
-/groups/string/schemas/versions/search
+/groups/string/schemas/versions/find
 ```
 
 
