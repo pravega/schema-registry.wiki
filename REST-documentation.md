@@ -10,6 +10,12 @@ REST APIs for Pravega Schema Registry.
 *Version* : 0.0.1
 
 
+### License information
+*License* : Apache 2.0  
+*License URL* : http://www.apache.org/licenses/LICENSE-2.0  
+*Terms of service* : null
+
+
 ### URI scheme
 *BasePath* : /v1  
 *Schemes* : HTTP
@@ -17,10 +23,11 @@ REST APIs for Pravega Schema Registry.
 
 ### Tags
 
-* Group : Group related APIs
-* Schema : Schema related APIs
 * Codecs : Codecs related APIs
 * Encoding : Encoding related APIs
+* Group : Group related APIs
+* Schema : Schema related APIs
+
 
 
 
@@ -46,9 +53,9 @@ Create a new Group
 |Name|Description|Schema|
 |---|---|---|
 |**groupName**  <br>*required*|**Example** : `"string"`|string|
-|**properties**  <br>*optional*|**Example** : `{ "string" : "string"}`|< string, string > map|
-|**schemaType**  <br>*required*|**Example** : "[SchemaType](#schematype)"|[SchemaType](#schematype)|
-|**validationRules**  <br>*required*|**Example** : "[SchemaValidationRules](#schemavalidationrules)"|[SchemaValidationRules](#schemavalidationrules)|
+|**properties**  <br>*optional*|**Example** : `{<br>  "string" : "string"<br>}`|< string, string > map|
+|**schemaType**  <br>*required*|**Example** : `"[SchemaType](#SchemaType)"`|[SchemaType](#SchemaType)|
+|**validationRules**  <br>*required*|**Example** : `"[SchemaValidationRules](#SchemaValidationRules)"`|[SchemaValidationRules](#SchemaValidationRules)|
 |**versionedBySchemaName**  <br>*required*|**Example** : `true`|boolean|
 
 
@@ -89,7 +96,7 @@ Create a new Group
   },
   "validationRules" : {
     "rules" : {
-      "string" : "[schemavalidationrule](#schemavalidationrule)"
+      "string" : "[SchemaValidationRule](#SchemaValidationRule)"
     }
   },
   "properties" : {
@@ -206,7 +213,7 @@ Fetch the properties of an existing Group
   },
   "schemaValidationRules" : {
     "rules" : {
-      "string" : "[schemavalidationrule](#schemavalidationrule)"
+      "string" : "[SchemaValidationRule](#SchemaValidationRule)"
     }
   },
   "versionedBySchemaName" : true,
@@ -256,7 +263,7 @@ Delete a Group
 ### POST /groups/{groupName}/codecs
 
 #### Description
-Adds a new codec to the group
+Adds a new codec to the group.
 
 
 #### Parameters
@@ -271,7 +278,7 @@ Adds a new codec to the group
 
 |Name|Description|Schema|
 |---|---|---|
-|**codec**  <br>*required*|**Example** : "[CodecType](#codectype)"|[CodecType](#codectype)|
+|**codec**  <br>*required*|**Example** : `"[CodecType](#CodecType)"`|[CodecType](#CodecType)|
 
 
 #### Responses
@@ -319,7 +326,7 @@ Adds a new codec to the group
 ### GET /groups/{groupName}/codecs
 
 #### Description
-Fetch the properties of an existing Group
+Get codecs for the group.
 
 
 #### Parameters
@@ -376,7 +383,7 @@ Fetch the properties of an existing Group
 ### PUT /groups/{groupName}/encodings
 
 #### Description
-Fetch the properties of an existing Group
+Get an encoding id that uniquely identifies a schema version and codec pair.
 
 
 #### Parameters
@@ -391,8 +398,8 @@ Fetch the properties of an existing Group
 
 |Name|Description|Schema|
 |---|---|---|
-|**codecType**  <br>*required*|**Example** : "[CodecType](#codectype)"|[CodecType](#codectype)|
-|**versionInfo**  <br>*required*|**Example** : "[VersionInfo](#versioninfo)"|[VersionInfo](#versioninfo)|
+|**codecType**  <br>*required*|**Example** : `"[CodecType](#CodecType)"`|[CodecType](#CodecType)|
+|**versionInfo**  <br>*required*|**Example** : `"[VersionInfo](#VersionInfo)"`|[VersionInfo](#VersionInfo)|
 
 
 #### Responses
@@ -461,7 +468,7 @@ Fetch the properties of an existing Group
 ### GET /groups/{groupName}/encodings/{encodingId}
 
 #### Description
-Fetch the properties of an existing Group
+Get the encoding information corresponding to the encoding id.
 
 
 #### Parameters
@@ -596,7 +603,7 @@ Fetch the history of schema evolution of a Group
     },
     "validationRules" : {
       "rules" : {
-        "string" : "[schemavalidationrule](#schemavalidationrule)"
+        "string" : "[SchemaValidationRule](#SchemaValidationRule)"
       }
     },
     "timestamp" : 0,
@@ -606,11 +613,11 @@ Fetch the history of schema evolution of a Group
 ```
 
 
-<a name="getschemavalidationrules"></a>
+<a name="getSchemaValidationRules"></a>
 ### GET /groups/{groupName}/rules
 
 #### Description
-Fetch the properties of an existing Group
+Fetch the schema validation rules configured for the Group
 
 
 #### Parameters
@@ -624,7 +631,7 @@ Fetch the properties of an existing Group
 
 |HTTP Code|Description|Schema|
 |---|---|---|
-|**200**|Found Group schema validation rules|[SchemaValidationRules](#schemavalidationrules)|
+|**200**|Found Group schema validation rules|[SchemaValidationRules](#SchemaValidationRules)|
 |**404**|Group with given name not found|No Content|
 |**500**|Internal server error while fetching Group details|No Content|
 
@@ -653,13 +660,13 @@ Fetch the properties of an existing Group
 ```json
 {
   "rules" : {
-    "string" : "[schemavalidationrule](#schemavalidationrule)"
+    "string" : "[SchemaValidationRule](#SchemaValidationRule)"
   }
 }
 ```
 
 
-<a name="updateschemavalidationrules"></a>
+<a name="updateSchemaValidationRules"></a>
 ### PUT /groups/{groupName}/rules
 
 #### Description
@@ -671,15 +678,15 @@ update schema validation rules of an existing Group
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
-|**Body**|**UpdateValidationRulesPolicyRequest**  <br>*required*|update group policy|[UpdateValidationRulesPolicyRequest](#updateschemavalidationrules-updatevalidationrulespolicyrequest)|
+|**Body**|**UpdateValidationRulesPolicyRequest**  <br>*required*|update group policy|[UpdateValidationRulesPolicyRequest](#updateSchemaValidationRules-updatevalidationrulespolicyrequest)|
 
-<a name="updateschemavalidationrules-updatevalidationrulespolicyrequest"></a>
+<a name="updateSchemaValidationRules-updatevalidationrulespolicyrequest"></a>
 **UpdateValidationRulesPolicyRequest**
 
 |Name|Description|Schema|
 |---|---|---|
-|**previousRules**  <br>*optional*|**Example** : "[SchemaValidationRules](#schemavalidationrules)"|[SchemaValidationRules](#schemavalidationrules)|
-|**validationRules**  <br>*required*|**Example** : "[SchemaValidationRules](#schemavalidationrules)"|[SchemaValidationRules](#schemavalidationrules)|
+|**previousRules**  <br>*optional*|**Example** : `"[SchemaValidationRules](#SchemaValidationRules)"`|[SchemaValidationRules](#SchemaValidationRules)|
+|**validationRules**  <br>*required*|**Example** : `"[SchemaValidationRules](#SchemaValidationRules)"`|[SchemaValidationRules](#SchemaValidationRules)|
 
 
 #### Responses
@@ -715,20 +722,20 @@ update schema validation rules of an existing Group
 {
   "validationRules" : {
     "rules" : {
-      "string" : "[schemavalidationrule](#schemavalidationrule)"
+      "string" : "[SchemaValidationRule](#SchemaValidationRule)"
     }
   },
   "previousRules" : {
     "rules" : {
-      "string" : "[schemavalidationrule](#schemavalidationrule)"
+      "string" : "[SchemaValidationRule](#SchemaValidationRule)"
     }
   }
 }
 ```
 
 
-<a name="getschemanames"></a>
-### GET /groups/{groupName}/schemas
+<a name="getSchemaNames"></a>
+### GET /groups/{groupName}/schemas/names
 
 #### Description
 Fetch all different objects identified by schema names under a Group. This api will return schema types.
@@ -745,7 +752,7 @@ Fetch all different objects identified by schema names under a Group. This api w
 
 |HTTP Code|Description|Schema|
 |---|---|---|
-|**200**|List of objects identified by schema names under the group|[SchemaNamesList](#schemanameslist)|
+|**200**|List of objects identified by schema names under the group|[SchemaNamesList](#SchemaNameslist)|
 |**404**|Group with given name not found|No Content|
 |**500**|Internal server error while fetching Group details|No Content|
 
@@ -764,7 +771,7 @@ Fetch all different objects identified by schema names under a Group. This api w
 
 ##### Request path
 ```
-/groups/string/schemas
+/groups/string/schemas/names
 ```
 
 
@@ -790,6 +797,7 @@ Adds a new schema to the group
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**schemaName**  <br>*optional*|Schema Name|string|
 |**Body**|**AddSchemaRequest**  <br>*required*|Add new schema to group|[AddSchemaRequest](#addschema-addschemarequest)|
 
 <a name="addschema-addschemarequest"></a>
@@ -797,14 +805,14 @@ Adds a new schema to the group
 
 |Name|Description|Schema|
 |---|---|---|
-|**schemaInfo**  <br>*required*|**Example** : "[SchemaInfo](#schemainfo)"|[SchemaInfo](#schemainfo)|
+|**schemaInfo**  <br>*required*|**Example** : `"[SchemaInfo](#SchemaInfo)"`|[SchemaInfo](#SchemaInfo)|
 
 
 #### Responses
 
 |HTTP Code|Description|Schema|
 |---|---|---|
-|**201**|Successfully added schema to the group|[VersionInfo](#versioninfo)|
+|**201**|Successfully added schema to the group|[VersionInfo](#VersionInfo)|
 |**404**|Group not found|No Content|
 |**409**|Incompatible schema|No Content|
 |**417**|Invalid schema type|No Content|
@@ -868,7 +876,7 @@ Adds a new schema to the group
 ### GET /groups/{groupName}/schemas/versions
 
 #### Description
-Fetch the properties of an existing Group
+Get all schema versions for the group
 
 
 #### Parameters
@@ -876,6 +884,7 @@ Fetch the properties of an existing Group
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**schemaName**  <br>*optional*|Schema Name|string|
 
 
 #### Responses
@@ -951,7 +960,7 @@ Checks if given schema can be used for reads subject to compatibility policy in 
 
 |Name|Description|Schema|
 |---|---|---|
-|**schemaInfo**  <br>*required*|**Example** : "[SchemaInfo](#schemainfo)"|[SchemaInfo](#schemainfo)|
+|**schemaInfo**  <br>*required*|**Example** : `"[SchemaInfo](#SchemaInfo)"`|[SchemaInfo](#SchemaInfo)|
 
 
 #### Responses
@@ -1004,11 +1013,11 @@ Checks if given schema can be used for reads subject to compatibility policy in 
 ```
 
 
-<a name="getlatestgroupschema"></a>
+<a name="getlatestschema"></a>
 ### GET /groups/{groupName}/schemas/versions/latest
 
 #### Description
-Fetch the properties of an existing Group
+Get latest schema for the group.
 
 
 #### Parameters
@@ -1016,6 +1025,7 @@ Fetch the properties of an existing Group
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**schemaName**  <br>*optional*|Schema Name|string|
 
 
 #### Responses
@@ -1089,14 +1099,14 @@ Get the version for the schema if it is registered. It does not automatically re
 
 |Name|Description|Schema|
 |---|---|---|
-|**schemaInfo**  <br>*required*|**Example** : "[SchemaInfo](#schemainfo)"|[SchemaInfo](#schemainfo)|
+|**schemaInfo**  <br>*required*|**Example** : `"[SchemaInfo](#SchemaInfo)"`|[SchemaInfo](#SchemaInfo)|
 
 
 #### Responses
 
 |HTTP Code|Description|Schema|
 |---|---|---|
-|**200**|Schema version|[VersionInfo](#versioninfo)|
+|**200**|Schema version|[VersionInfo](#VersionInfo)|
 |**404**|Group with given name not found|No Content|
 |**500**|Internal server error while fetching Group details|No Content|
 
@@ -1173,8 +1183,8 @@ Checks if given schema is compatible with schemas in the registry for current po
 
 |Name|Description|Schema|
 |---|---|---|
-|**schemaInfo**  <br>*required*|**Example** : "[SchemaInfo](#schemainfo)"|[SchemaInfo](#schemainfo)|
-|**validationRules**  <br>*optional*|**Example** : "[SchemaValidationRules](#schemavalidationrules)"|[SchemaValidationRules](#schemavalidationrules)|
+|**schemaInfo**  <br>*required*|**Example** : `"[SchemaInfo](#SchemaInfo)"`|[SchemaInfo](#SchemaInfo)|
+|**validationRules**  <br>*optional*|**Example** : `"[SchemaValidationRules](#SchemaValidationRules)"`|[SchemaValidationRules](#SchemaValidationRules)|
 
 
 #### Responses
@@ -1225,7 +1235,7 @@ Checks if given schema is compatible with schemas in the registry for current po
   },
   "validationRules" : {
     "rules" : {
-      "string" : "[schemavalidationrule](#schemavalidationrule)"
+      "string" : "[SchemaValidationRule](#SchemaValidationRule)"
     }
   }
 }
@@ -1236,7 +1246,7 @@ Checks if given schema is compatible with schemas in the registry for current po
 ### GET /groups/{groupName}/schemas/versions/{versionOrdinal}
 
 #### Description
-Fetch the properties of an existing Group
+Get schema from the version ordinal that uniquely identifies the schema in the group.
 
 
 #### Parameters
@@ -1251,7 +1261,7 @@ Fetch the properties of an existing Group
 
 |HTTP Code|Description|Schema|
 |---|---|---|
-|**200**|Schema corresponding to the version|[SchemaInfo](#schemainfo)|
+|**200**|Schema corresponding to the version|[SchemaInfo](#SchemaInfo)|
 |**404**|Group with given name not found|No Content|
 |**500**|Internal server error while fetching Group details|No Content|
 
@@ -1292,11 +1302,11 @@ Fetch the properties of an existing Group
 ```
 
 
-<a name="getschemasforschemaname"></a>
-### GET /groups/{groupName}/schemas/{schemaName}/versions
+<a name="deleteschemaversion"></a>
+### DELETE /groups/{groupName}/schemas/versions/{versionOrdinal}
 
 #### Description
-Fetch all schemas registered with the given schema name
+Delete schema version from the group.
 
 
 #### Parameters
@@ -1304,14 +1314,14 @@ Fetch all schemas registered with the given schema name
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
-|**Path**|**schemaName**  <br>*required*|Schema name|string|
+|**Path**|**version**  <br>*required*|Version ordinal|integer (int32)|
 
 
 #### Responses
 
 |HTTP Code|Description|Schema|
 |---|---|---|
-|**200**|Versioned history of schemas registered under the group of specified schema type|[SchemaVersionsList](#schemaversionslist)|
+|**204**|Schema corresponding to the version|No Content|
 |**404**|Group with given name not found|No Content|
 |**500**|Internal server error while fetching Group details|No Content|
 
@@ -1330,102 +1340,9 @@ Fetch all schemas registered with the given schema name
 
 ##### Request path
 ```
-/groups/string/schemas/string/versions
+/groups/string/schemas/versions/{versionOrdinal}
 ```
 
-
-#### Example HTTP response
-
-##### Response 200
-```json
-{
-  "schemas" : [ {
-    "schemaInfo" : {
-      "schemaName" : "string",
-      "schemaType" : {
-        "schemaType" : "string",
-        "customTypeName" : "string"
-      },
-      "schemaData" : "string",
-      "properties" : {
-        "string" : "string"
-      }
-    },
-    "version" : {
-      "schemaName" : "string",
-      "version" : 0,
-      "ordinal" : 0
-    }
-  } ]
-}
-```
-
-
-<a name="getlatestschemaforschemaname"></a>
-### GET /groups/{groupName}/schemas/{schemaName}/versions/latest
-
-#### Description
-Fetch the properties of an existing Group
-
-
-#### Parameters
-
-|Type|Name|Description|Schema|
-|---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-|**Path**|**schemaName**  <br>*required*|Schema name|string|
-
-
-#### Responses
-
-|HTTP Code|Description|Schema|
-|---|---|---|
-|**200**|Found latest schema in name|[SchemaWithVersion](#schemawithversion)|
-|**404**|Group with given name not found|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
-
-
-#### Produces
-
-* `application/json`
-
-
-#### Tags
-
-* Schema
-
-
-#### Example HTTP request
-
-##### Request path
-```
-/groups/string/schemas/string/versions/latest
-```
-
-
-#### Example HTTP response
-
-##### Response 200
-```json
-{
-  "schemaInfo" : {
-    "schemaName" : "string",
-    "schemaType" : {
-      "schemaType" : "string",
-      "customTypeName" : "string"
-    },
-    "schemaData" : "string",
-    "properties" : {
-      "string" : "string"
-    }
-  },
-  "version" : {
-    "schemaName" : "string",
-    "version" : 0,
-    "ordinal" : 0
-  }
-}
-```
 
 
 ### Models
