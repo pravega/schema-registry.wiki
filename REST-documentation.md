@@ -10,12 +10,6 @@ REST APIs for Pravega Schema Registry.
 *Version* : 0.0.1
 
 
-### License information
-*License* : Apache 2.0  
-*License URL* : http://www.apache.org/licenses/LICENSE-2.0  
-*Terms of service* : null
-
-
 ### URI scheme
 *BasePath* : /v1  
 *Schemes* : HTTP
