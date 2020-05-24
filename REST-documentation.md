@@ -39,18 +39,18 @@ Create a new Group
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Body**|**CreateGroupRequest**  <br>*required*|The Group configuration|[CreateGroupRequest](#creategroup-creategrouprequest)|
+|**Body**|**CreateGroupRequest**  *required*|The Group configuration|[CreateGroupRequest](#creategroup-creategrouprequest)|
 
 <a name="creategroup-creategrouprequest"></a>
 **CreateGroupRequest**
 
 |Name|Description|Schema|
 |---|---|---|
-|**groupName**  <br>*required*|**Example** : `"string"`|string|
-|**properties**  <br>*optional*|**Example** : `{<br>  "string" : "string"<br>}`|< string, string > map|
-|**schemaType**  <br>*required*|**Example** : `"[SchemaType](#SchemaType)"`|[SchemaType](#SchemaType)|
-|**validationRules**  <br>*required*|**Example** : `"[SchemaValidationRules](#SchemaValidationRules)"`|[SchemaValidationRules](#SchemaValidationRules)|
-|**versionedBySchemaName**  <br>*required*|**Example** : `true`|boolean|
+|**groupName**  *required*|**Example** : `"string"`|string|
+|**properties**  *optional*|**Example** : `{  "string" : "string"}`|< string, string > map|
+|**schemaType**  *required*|**Example** : `"[SchemaType](#SchemaType)"`|[SchemaType](#SchemaType)|
+|**validationRules**  *required*|**Example** : `"[SchemaValidationRules](#SchemaValidationRules)"`|[SchemaValidationRules](#SchemaValidationRules)|
+|**versionedBySchemaName**  *required*|**Example** : `true`|boolean|
 
 
 #### Responses
@@ -112,8 +112,8 @@ List all groups
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Query**|**continuationToken**  <br>*optional*|Continuation token|string|
-|**Query**|**limit**  <br>*optional*|The numbers of items to return|integer|
+|**Query**|**continuationToken**  *optional*|Continuation token|string|
+|**Query**|**limit**  *optional*|The numbers of items to return|integer|
 
 
 #### Responses
@@ -166,7 +166,7 @@ Fetch the properties of an existing Group
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
+|**Path**|**groupName**  *required*|Group name|string|
 
 
 #### Responses
@@ -229,7 +229,7 @@ Delete a Group
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
+|**Path**|**groupName**  *required*|Group name|string|
 
 
 #### Responses
@@ -264,15 +264,15 @@ Adds a new codec to the group.
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-|**Body**|**AddCodec**  <br>*required*|The codec|[AddCodec](#addcodec-addcodec)|
+|**Path**|**groupName**  *required*|Group name|string|
+|**Body**|**AddCodec**  *required*|The codec|[AddCodec](#addcodec-addcodec)|
 
 <a name="addcodec-addcodec"></a>
 **AddCodec**
 
 |Name|Description|Schema|
 |---|---|---|
-|**codec**  <br>*required*|**Example** : `"[CodecType](#CodecType)"`|[CodecType](#CodecType)|
+|**codec**  *required*|**Example** : `"[CodecType](#CodecType)"`|[CodecType](#CodecType)|
 
 
 #### Responses
@@ -327,7 +327,7 @@ Get codecs for the group.
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
+|**Path**|**groupName**  *required*|Group name|string|
 
 
 #### Responses
@@ -384,16 +384,16 @@ Get an encoding id that uniquely identifies a schema version and codec pair.
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-|**Body**|**GetEncodingIdRequest**  <br>*required*|Get schema corresponding to the version|[GetEncodingIdRequest](#getencodingid-getencodingidrequest)|
+|**Path**|**groupName**  *required*|Group name|string|
+|**Body**|**GetEncodingIdRequest**  *required*|Get schema corresponding to the version|[GetEncodingIdRequest](#getencodingid-getencodingidrequest)|
 
 <a name="getencodingid-getencodingidrequest"></a>
 **GetEncodingIdRequest**
 
 |Name|Description|Schema|
 |---|---|---|
-|**codecType**  <br>*required*|**Example** : `"[CodecType](#CodecType)"`|[CodecType](#CodecType)|
-|**versionInfo**  <br>*required*|**Example** : `"[VersionInfo](#VersionInfo)"`|[VersionInfo](#VersionInfo)|
+|**codecType**  *required*|**Example** : `"[CodecType](#CodecType)"`|[CodecType](#CodecType)|
+|**versionInfo**  *required*|**Example** : `"[VersionInfo](#VersionInfo)"`|[VersionInfo](#VersionInfo)|
 
 
 #### Responses
@@ -469,8 +469,8 @@ Get the encoding information corresponding to the encoding id.
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**encodingId**  <br>*required*|Encoding id that identifies a unique combination of schema and codec|integer (int32)|
-|**Path**|**groupName**  <br>*required*|Group name|string|
+|**Path**|**encodingId**  *required*|Encoding id that identifies a unique combination of schema and codec|integer (int32)|
+|**Path**|**groupName**  *required*|Group name|string|
 
 
 #### Responses
@@ -543,7 +543,7 @@ Fetch the history of schema evolution of a Group
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
+|**Path**|**groupName**  *required*|Group name|string|
 
 
 #### Responses
@@ -618,7 +618,7 @@ Fetch the schema validation rules configured for the Group
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
+|**Path**|**groupName**  *required*|Group name|string|
 
 
 #### Responses
@@ -671,16 +671,16 @@ update schema validation rules of an existing Group
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-|**Body**|**UpdateValidationRulesPolicyRequest**  <br>*required*|update group policy|[UpdateValidationRulesPolicyRequest](#updateSchemaValidationRules-updatevalidationrulespolicyrequest)|
+|**Path**|**groupName**  *required*|Group name|string|
+|**Body**|**UpdateValidationRulesRequest**  *required*|update group policy|[UpdateValidationRulesRequest](#updateSchemaValidationRules-updatevalidationrulesrequest)|
 
-<a name="updateSchemaValidationRules-updatevalidationrulespolicyrequest"></a>
-**UpdateValidationRulesPolicyRequest**
+<a name="updateSchemaValidationRules-updatevalidationrulesrequest"></a>
+**UpdateValidationRulesRequest**
 
 |Name|Description|Schema|
 |---|---|---|
-|**previousRules**  <br>*optional*|**Example** : `"[SchemaValidationRules](#SchemaValidationRules)"`|[SchemaValidationRules](#SchemaValidationRules)|
-|**validationRules**  <br>*required*|**Example** : `"[SchemaValidationRules](#SchemaValidationRules)"`|[SchemaValidationRules](#SchemaValidationRules)|
+|**previousRules**  *optional*|**Example** : `"[SchemaValidationRules](#SchemaValidationRules)"`|[SchemaValidationRules](#SchemaValidationRules)|
+|**validationRules**  *required*|**Example** : `"[SchemaValidationRules](#SchemaValidationRules)"`|[SchemaValidationRules](#SchemaValidationRules)|
 
 
 #### Responses
@@ -739,7 +739,7 @@ Fetch all different objects identified by schema names under a Group. This api w
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
+|**Path**|**groupName**  *required*|Group name|string|
 
 
 #### Responses
@@ -790,16 +790,16 @@ Adds a new schema to the group
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-|**Query**|**schemaName**  <br>*optional*|Schema Name|string|
-|**Body**|**AddSchemaRequest**  <br>*required*|Add new schema to group|[AddSchemaRequest](#addschema-addschemarequest)|
+|**Path**|**groupName**  *required*|Group name|string|
+|**Query**|**schemaName**  *optional*|Schema Name|string|
+|**Body**|**AddSchemaRequest**  *required*|Add new schema to group|[AddSchemaRequest](#addschema-addschemarequest)|
 
 <a name="addschema-addschemarequest"></a>
 **AddSchemaRequest**
 
 |Name|Description|Schema|
 |---|---|---|
-|**schemaInfo**  <br>*required*|**Example** : `"[SchemaInfo](#SchemaInfo)"`|[SchemaInfo](#SchemaInfo)|
+|**schemaInfo**  *required*|**Example** : `"[SchemaInfo](#SchemaInfo)"`|[SchemaInfo](#SchemaInfo)|
 
 
 #### Responses
@@ -877,8 +877,8 @@ Get all schema versions for the group
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-|**Query**|**schemaName**  <br>*optional*|Schema Name|string|
+|**Path**|**groupName**  *required*|Group name|string|
+|**Query**|**schemaName**  *optional*|Schema Name|string|
 
 
 #### Responses
@@ -946,15 +946,15 @@ Checks if given schema can be used for reads subject to compatibility policy in 
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-|**Body**|**CanReadRequest**  <br>*required*|Checks if schema can be used to read the data in the stream based on compatibility rules.|[CanReadRequest](#canread-canreadrequest)|
+|**Path**|**groupName**  *required*|Group name|string|
+|**Body**|**CanReadRequest**  *required*|Checks if schema can be used to read the data in the stream based on compatibility rules.|[CanReadRequest](#canread-canreadrequest)|
 
 <a name="canread-canreadrequest"></a>
 **CanReadRequest**
 
 |Name|Description|Schema|
 |---|---|---|
-|**schemaInfo**  <br>*required*|**Example** : `"[SchemaInfo](#SchemaInfo)"`|[SchemaInfo](#SchemaInfo)|
+|**schemaInfo**  *required*|**Example** : `"[SchemaInfo](#SchemaInfo)"`|[SchemaInfo](#SchemaInfo)|
 
 
 #### Responses
@@ -1018,8 +1018,8 @@ Get latest schema for the group.
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-|**Query**|**schemaName**  <br>*optional*|Schema Name|string|
+|**Path**|**groupName**  *required*|Group name|string|
+|**Query**|**schemaName**  *optional*|Schema Name|string|
 
 
 #### Responses
@@ -1085,15 +1085,15 @@ Get the version for the schema if it is registered. It does not automatically re
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-|**Body**|**GetSchemaVersion**  <br>*required*|Get schema corresponding to the version|[GetSchemaVersion](#getschemaversion-getschemaversion)|
+|**Path**|**groupName**  *required*|Group name|string|
+|**Body**|**GetSchemaVersion**  *required*|Get schema corresponding to the version|[GetSchemaVersion](#getschemaversion-getschemaversion)|
 
 <a name="getschemaversion-getschemaversion"></a>
 **GetSchemaVersion**
 
 |Name|Description|Schema|
 |---|---|---|
-|**schemaInfo**  <br>*required*|**Example** : `"[SchemaInfo](#SchemaInfo)"`|[SchemaInfo](#SchemaInfo)|
+|**schemaInfo**  *required*|**Example** : `"[SchemaInfo](#SchemaInfo)"`|[SchemaInfo](#SchemaInfo)|
 
 
 #### Responses
@@ -1169,16 +1169,16 @@ Checks if given schema is compatible with schemas in the registry for current po
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-|**Body**|**ValidateRequest**  <br>*required*|Checks if schema is valid with respect to supplied validation rules|[ValidateRequest](#validate-validaterequest)|
+|**Path**|**groupName**  *required*|Group name|string|
+|**Body**|**ValidateRequest**  *required*|Checks if schema is valid with respect to supplied validation rules|[ValidateRequest](#validate-validaterequest)|
 
 <a name="validate-validaterequest"></a>
 **ValidateRequest**
 
 |Name|Description|Schema|
 |---|---|---|
-|**schemaInfo**  <br>*required*|**Example** : `"[SchemaInfo](#SchemaInfo)"`|[SchemaInfo](#SchemaInfo)|
-|**validationRules**  <br>*optional*|**Example** : `"[SchemaValidationRules](#SchemaValidationRules)"`|[SchemaValidationRules](#SchemaValidationRules)|
+|**schemaInfo**  *required*|**Example** : `"[SchemaInfo](#SchemaInfo)"`|[SchemaInfo](#SchemaInfo)|
+|**validationRules**  *optional*|**Example** : `"[SchemaValidationRules](#SchemaValidationRules)"`|[SchemaValidationRules](#SchemaValidationRules)|
 
 
 #### Responses
@@ -1247,8 +1247,8 @@ Get schema from the version ordinal that uniquely identifies the schema in the g
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-|**Path**|**version**  <br>*required*|Version ordinal|integer (int32)|
+|**Path**|**groupName**  *required*|Group name|string|
+|**Path**|**version**  *required*|Version ordinal|integer (int32)|
 
 
 #### Responses
@@ -1307,8 +1307,8 @@ Delete schema version from the group.
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-|**Path**|**version**  <br>*required*|Version ordinal|integer (int32)|
+|**Path**|**groupName**  *required*|Group name|string|
+|**Path**|**version**  *required*|Version ordinal|integer (int32)|
 
 
 #### Responses
