@@ -1348,7 +1348,7 @@ Map of Group names to group properties. For partially created groups, the group 
 
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
-| groups | object |  | No |
+| groups | object | Map of Group ids to Group Properties | Yes |
 | continuationToken | string | Continuation token to identify the position of last group in the response. | Yes |
 
 #### SchemaNamesList
