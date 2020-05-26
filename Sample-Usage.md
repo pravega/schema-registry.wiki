@@ -408,12 +408,10 @@ There is another flavour which converts the deserialized object into a json stri
 
 ### Codecs
 Schema registry serializers also support codecs. CodecType is supplied with the config while instantiating a serializer. 
-Serializer library provides implementation for snappy and gzip codecs and has support for custom user defined codec types too. 
+Serializer library provides implementation for snappy and gzip codecs and has support for custom user defined codec types too. For serializers, users can supply the codec type. By default three decoders are included with each deserializer - decoders for `snappy`, `gzip` and `none` codec types. If no codec is supplied for serializer, CodecType.none is used. 
 ```
     SerializerConfig serializerConfig = SerializerConfig.builder()
          .groupId(groupId)
-         .autoRegisterCodec(true)
-         .codec(CodecFactory.gzip())
          .codec(CodecFactory.snappy())
          .registryConfigOrClient(Either.right(client))
          .build();
