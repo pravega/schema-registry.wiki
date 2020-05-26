@@ -10,31 +10,31 @@ SchemaRegistry's SerializerFactory provides avro serializers and deserializers t
 The configuration tells the SerializerFactory to automatically create the schema registry `Group` and automatically register the supplied schema before using it. 
 
 ```
-    String groupId = GroupIdGenerator.getGroupId(GroupIdGenerator.Type.QualifiedStreamName, scope, stream);
+    String groupId = GroupIdGenerator.getGroupId(Type.QualifiedStreamName, scope, stream);
     
     // create serializer and deserializer
     SchemaRegistryClientConfig config = SchemaRegistryClientConfig.builder()
-	                                    .schemaRegistryUri(URI.create(registryUri)).build())).build();
+	        .schemaRegistryUri(URI.create(registryUri)).build())).build();
     
     SerializerConfig serializerConfig = SerializerConfig.builder()
-	                                    .groupId(groupId).registryConfigOrClient(Either.left(config)).build();
+	        .groupId(groupId).registryConfigOrClient(Either.left(config)).build();
     
     Serializer<User> serializer = SerializerFactory
-	                              .avroSerializer(serializerConfig, AvroSchema.of(User.class));
+	        .avroSerializer(serializerConfig, AvroSchema.of(User.class));
     // writer 
-    EventStreamWriter<User> writer = clientFactory.createEventWriter(stream, serializer, 
-	                                               EventWriterConfig.builder().build());
+    EventStreamWriter<User> writer = clientFactory.createEventWriter(
+	        stream, serializer, EventWriterConfig.builder().build());
     writer.writeEvent(new User("test", 1000)).join();
 
     // reader
-    readerGroupManager.createReaderGroup(rg, 
-    ReaderGroupConfig.builder().stream(NameUtils.getScopedStreamName(scope, stream)).build());
+    readerGroupManager.createReaderGroup(rg, ReaderGroupConfig.builder()
+	             .stream(NameUtils.getScopedStreamName(scope, stream)).build());
 
-    Serializer<User> deserializer = SerializerFactory.avroDeserializer(serializerConfig, 
-	                                                  AvroSchema.of(User.class));
+    Serializer<User> deserializer = SerializerFactory.avroDeserializer(
+	                serializerConfig, AvroSchema.of(User.class));
 
-    EventStreamReader<Test1> reader = clientFactory.createReader("r1", rg, deserializer, 
-	                                                ReaderConfig.builder().build());
+    EventStreamReader<Test1> reader = clientFactory.createReader(
+	                "r1", rg, deserializer, ReaderConfig.builder().build());
     EventRead<Test1> event = reader.readNextEvent(1000);
 ```
 
@@ -82,15 +82,15 @@ Example serializer config:
 ```        
     // with registry client config 
     SerializerConfig serializerConfig = SerializerConfig.builder()
-                                                        .groupId(groupId)
-                                                        .registryConfigOrClient(Either.left(config))
-                                                        .build();
+                                    .groupId(groupId)
+                                    .registryConfigOrClient(Either.left(config))
+                                    .build();
 
     // with registry client
     SerializerConfig serializerConfig2 = SerializerConfig.builder()
-                                                         .groupId(groupId)
-                                                         .registryConfigOrClient(Either.right(client))
-                                                         .build();
+                                    .groupId(groupId)
+                                    .registryConfigOrClient(Either.right(client))
+                                    .build();
 ```
 
 Instantiating a serializer is as simple as calling the appropriate factory method with the config and schema. 
@@ -98,17 +98,17 @@ example serializer:
 ```
     // avro
     Serializer<User> serializer = SerializerFactory.avroSerializer(
-	                                               serializerConfig, AvroSchema.of(User.class));
+	            serializerConfig, AvroSchema.of(User.class));
 
     // protobuf 
-    ProtobufSchema<Protobuf.User> schema = ProtobufSchema.of(Protobuf.User.class, 
-	                                                                 descriptorSet);
+    ProtobufSchema<Protobuf.User> schema = ProtobufSchema.of(
+	                Protobuf.User.class, descriptorSet);
     Serializer<Protobuf.User> serializer = SerializerFactory.protobufSerializer(
-	                                                                serializerConfig, schema);
+	                serializerConfig, schema);
 
     // json
-    Serializer<MyUser> serializer = SerializerFactory.jsonSerializer(serializerConfig, 
-	                                                                 JSONSchema.of(MyUser.class));
+    Serializer<MyUser> serializer = SerializerFactory.jsonSerializer(
+	                serializerConfig, JSONSchema.of(MyUser.class));
 ```
 
 
@@ -117,22 +117,23 @@ As first step, the user needs to create schema group. Then it can add schemas an
 Create Group can be created in two ways programmatically:
 -    Instantiate Registry Client and call addGroup api on it
 ```
-        client.addGroup(groupId, schemaType, schemaValidationRules, true, Collections.emptyMap());
+        client.addGroup(groupId, schemaType, schemaValidationRules, 
+		                true, Collections.emptyMap());
 ```
 -    Set `autoCreateGroup` in SerializerConfig
 ```
    SerializerConfig serializerConfig = SerializerConfig.builder()
-                                                .groupId(groupId)
-                                                .autoCreateGroup(SchemaType.Avro)
-                                                .registryConfigOrClient(Either.left(config))
-                                                .build();
+                        .groupId(groupId)
+                        .autoCreateGroup(SchemaType.Avro)
+                        .registryConfigOrClient(Either.left(config))
+                        .build();
 
    SerializerConfig serializerConfig = SerializerConfig.builder()
-                                                .groupId(groupId)
-                                                .autoCreateGroup(SchemaType.Avro, 
-												                 Compatibility.backward(), true)
-                                                .registryConfigOrClient(Either.left(config))
-                                                .build();
+                        .groupId(groupId)
+                        .autoCreateGroup(SchemaType.Avro, 
+						    Compatibility.backward(), true)
+                        .registryConfigOrClient(Either.left(config))
+                        .build();
 
 ```
 
@@ -150,10 +151,10 @@ Similar to add group, addSchema can also be performed in two ways programmatical
 by the serializer factory before instantiating the serializer.  
 ```
         SerializerConfig serializerConfig = SerializerConfig.builder()
-                                                .groupId(groupId)
-                                                .autoRegisterSchema(true)
-                                                .registryConfigOrClient(Either.left(config))
-                                                .build();
+                    .groupId(groupId)
+                    .autoRegisterSchema(true)
+                    .registryConfigOrClient(Either.left(config))
+                    .build();
 ```
 
 ### Schema container objects
@@ -166,13 +167,14 @@ All three of AvroSchema, ProtobufSchema and JSONSchema can be used for both type
     AvroSchema<GenericRecord> schema = AvroSchema.of(avroSchemaObj);
 
     // protobuf 
-    ProtobufSchema<ProtobufTest.Message1> schema = ProtobufSchema.of(
-	                                               ProtobufTest.Message1.class, descriptorSet);
-    ProtobufSchema<DynamicMessage> schema = ProtobufSchema.of(<recordName>, descriptorSet);
+    ProtobufSchema<Protobuf.Message1> schema = ProtobufSchema.of(
+	            Protobuf.Message1.class, descriptorSet);
+    ProtobufSchema<DynamicMessage> schema = ProtobufSchema.of(
+	              "Protobuf.Message1", descriptorSet);
 
     // json
     JSONSchema<MyUser> schema = JSONSchema.of(MyUser.class);
-    JSONSchema<Object> serializer = JSONSchema.of(<recordName>, jsonSchemaString);
+    JSONSchema<Object> serializer = JSONSchema.of("MyUser", jsonSchemaString);
 ```
 
 
@@ -232,22 +234,24 @@ Example of avro serializers and deserializers (similar set of serializers and de
 ```
 Example writer:
 ```
-        SerializerConfig serializerConfig = SerializerConfig.builder()
-                                                .groupId(groupId)
-                                                .registryConfigOrClient(Either.left(config))
-                                                .build();
+    SerializerConfig serializerConfig = SerializerConfig.builder()
+             .groupId(groupId)
+             .registryConfigOrClient(Either.left(config))
+             .build();
 
-        AvroSchema<User> schema = AvroSchema.of(User.class);
-        Serializer<User> serializer = SerializerFactory.avroSerializer(serializerConfig, schema);
+    AvroSchema<User> schema = AvroSchema.of(User.class);
+    Serializer<User> serializer = SerializerFactory.avroSerializer(
+	          serializerConfig, schema);
 ```
 Example reader:
 ```
     // Deserialize into typed java object
-    Serializer<User> deserializer = SerializerFactory.avroDeserializer(serializerConfig, schema);
+    Serializer<User> deserializer = SerializerFactory.avroDeserializer(
+	          serializerConfig, schema);
         
     // Use writer schema to deserialize into generic record
     Serializer<GenericRecord> genericDeserializer = SerializerFactory.
-	                                                avroGenericDeserializer(serializerConfig, null);
+	          avroGenericDeserializer(serializerConfig, null);
 ```
 
 #### Multiple Event Types within same pravega stream
@@ -309,19 +313,20 @@ In following code example, `User` and `Address` are avro generated java classes.
     map.put(Address.class, AvroSchema.ofBaseType(Address.class));
         
     Serializer<SpecificRecordBase> serializer = SerializerFactory.avroMultiTypeSerializer(
-	                                            serializerConfig, map);
+	            serializerConfig, map);
     EventStreamWriter<SpecificRecordBase> writer = clientFactory.createEventWriter(
-	                                               stream, serializer, 
-												   EventWriterConfig.builder().build());
+	            stream, serializer, 
+				EventWriterConfig.builder().build());
     writer.writeEvent(new User("username"));
     writer.writeEvent(new Address("address", zipCode));
 ```
 
 ```
     Serializer<SpecificRecordBase> deserializer = SerializerFactory
-	                                             .avroMultiTypeDeserializer(serializerConfig, map);
+	            .avroMultiTypeDeserializer(serializerConfig, map);
     EventStreamReader<SpecificRecordBase> reader = clientFactory
-	                                               .createReader("r1", rg, deserializer, ReaderConfig.builder().build());
+	            .createReader("r1", rg, deserializer, 
+				ReaderConfig.builder().build());
 
     EventRead<SpecificRecordBase> event1 = reader.readNextEvent(10000);
     assertTrue(event1.getEvent() instanceof User);
@@ -365,15 +370,15 @@ Note: for custom schema formats and custom serializers registry merely serves th
     MySerializer mySerializer = new MySerializer();
 
     Serializer<MyPojo> serializer = SerializerFactory.customSerializer(
-	                                config, () -> schemaInfo, mySerializer);
+	            config, () -> schemaInfo, mySerializer);
     EventStreamWriter<MyPojo> writer = clientFactory.createEventWriter(
-	                                   stream, serializer, EventWriterConfig.builder().build());
+	            stream, serializer, EventWriterConfig.builder().build());
 
     MyDeserializer<MyPojo> myDeserializer = new MyDeserializer();
     Serializer<MyPojo> deserializer = SerializerFactory.customDeserializer(
-	                                  serializerConfig, () -> null, myDeserializer);
+	            serializerConfig, () -> null, myDeserializer);
     EventStreamReader<MyPojo> reader = clientFactory.createReader(
-	                                   "r1", rg, deserializer, ReaderConfig.builder().build());
+	            "r1", rg, deserializer, ReaderConfig.builder().build());
 ```
 
 ### Multiple format support within same pravega stream
