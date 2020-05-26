@@ -12,7 +12,7 @@ The configuration tells the SerializerFactory to automatically create the schema
 ```
     String groupId = GroupIdGenerator.getGroupId(GroupIdGenerator.Type.QualifiedStreamName, scope, stream);
 	
-    // create writers and readers
+    // create serializer and deserializer
     SchemaRegistryClientConfig config = SchemaRegistryClientConfig.builder().schemaRegistryUri(URI.create(registryUri)).build())).build();
 	
     SerializerConfig serializerConfig = SerializerConfig
