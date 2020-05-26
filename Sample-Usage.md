@@ -17,7 +17,9 @@ The configuration tells the SerializerFactory to automatically create the schema
 	        .schemaRegistryUri(URI.create(registryUri)).build())).build();
     
     SerializerConfig serializerConfig = SerializerConfig.builder()
-	        .groupId(groupId).registryConfigOrClient(Either.left(config)).build();
+	        .groupId(groupId).registryConfigOrClient(Either.left(config))
+                .autoCreateGroup(SchemaType.Avro).autoRegisterSchema(true)                
+                .build();
     
     Serializer<User> serializer = SerializerFactory
 	        .avroSerializer(serializerConfig, AvroSchema.of(User.class));
@@ -402,4 +404,54 @@ There is another flavour which converts the deserialized object into a json stri
      * @return a deserializer that can deserialize protobuf, json or avro events into java objects.
      */
     public static Serializer<String> deserializerAsJsonString(SerializerConfig config);
+```
+
+### Codecs
+Schema registry serializers also support codecs. CodecType is supplied with the config while instantiating a serializer. 
+Serializer library provides implementation for snappy and gzip codecs and has support for custom user defined codec types too. 
+```
+    SerializerConfig serializerConfig = SerializerConfig.builder()
+         .groupId(groupId)
+         .autoRegisterCodec(true)
+         .codec(CodecFactory.gzip())
+         .codec(CodecFactory.snappy())
+         .registryConfigOrClient(Either.right(client))
+         .build();
+```
+
+Custom codec type support is also supported by registry. 
+Users can create their custom codecs and use custom codecType and register the codec type with the registry service. 
+The encoding-decoding libraries for custom codec type needs to be available with writer and reader applications. 
+```
+    Codec myCodec = new Codec() {
+        @Override
+        public CodecType getCodecType() {
+            return CodecType.custom("MyCustomCodecType", Collections.emptyMap());
+        }
+
+        @Override
+        public ByteBuffer encode(ByteBuffer data) {
+            // custom encoding logic
+        }
+
+        @Override
+        public ByteBuffer decode(ByteBuffer data) {
+            // custom decoding logic
+        }
+    };
+```
+Usage with writers and readers:
+``` 
+    SerializerConfig serializerConfig = SerializerConfig.builder()
+             .groupId(groupId)
+             .codec(myCodec)
+             .autoRegisterCodec(true)
+             .registryConfigOrClient(Either.right(client))
+             .build();
+
+    SerializerConfig deserializerConfig = SerializerConfig.builder()
+             .groupId(groupId)
+             .decoder(myCodec.getCodecType(), myCodec::decode)
+             .registryConfigOrClient(Either.right(client))
+             .build();
 ```
