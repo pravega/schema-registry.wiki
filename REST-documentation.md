@@ -50,7 +50,7 @@ Create a new Group
 |**properties**  *optional*|**Example** : `{  "string" : "string"}`|< string, string > map|
 |**schemaType**  *required*|**Example** : `"[SchemaType](#SchemaType)"`|[SchemaType](#SchemaType)|
 |**validationRules**  *required*|**Example** : `"[SchemaValidationRules](#SchemaValidationRules)"`|[SchemaValidationRules](#SchemaValidationRules)|
-|**versionedBySchemaName**  *required*|**Example** : `true`|boolean|
+|**allowMultipleSchemas**  *required*|**Example** : `true`|boolean|
 
 
 #### Responses
@@ -96,7 +96,7 @@ Create a new Group
   "properties" : {
     "string" : "string"
   },
-  "versionedBySchemaName" : true
+  "allowMultipleSchemas" : true
 }
 ```
 
@@ -210,7 +210,7 @@ Fetch the properties of an existing Group
       "string" : "[SchemaValidationRule](#SchemaValidationRule)"
     }
   },
-  "versionedBySchemaName" : true,
+  "allowMultipleSchemas" : true,
   "properties" : {
     "string" : "string"
   }
@@ -728,12 +728,11 @@ update schema validation rules of an existing Group
 ```
 
 
-<a name="getSchemaNames"></a>
-### GET /groups/{groupName}/schemas/names
+<a name="getSchemas"></a>
+### GET /groups/{groupName}/schemas
 
 #### Description
-Fetch all different objects identified by schema names under a Group. This api will return schema types.
-
+Fetch latest schema versions for all objects identified by schema names under a Group.
 
 #### Parameters
 
@@ -746,7 +745,7 @@ Fetch all different objects identified by schema names under a Group. This api w
 
 |HTTP Code|Description|Schema|
 |---|---|---|
-|**200**|List of objects identified by schema names under the group|[SchemaNamesList](#SchemaNameslist)|
+|**200**|Latest schemas for all objects identified by schema names under the group|[SchemaVersionsList](#SchemaVersionsList)|
 |**404**|Group with given name not found|No Content|
 |**500**|Internal server error while fetching Group details|No Content|
 
@@ -866,7 +865,7 @@ Adds a new schema to the group
 ```
 
 
-<a name="getschemas"></a>
+<a name="getschemaversions"></a>
 ### GET /groups/{groupName}/schemas/versions
 
 #### Description
@@ -1351,14 +1350,6 @@ Map of Group names to group properties. For partially created groups, the group 
 | groups | object | Map of Group ids to Group Properties | Yes |
 | continuationToken | string | Continuation token to identify the position of last group in the response. | Yes |
 
-#### SchemaNamesList
-
-List of schema names. Schema names uniquely identify different object types under a group.
-
-| Name | Type | Description | Required |
-| ---- | ---- | ----------- | -------- |
-| objects | [ string ] |  | No |
-
 #### GroupProperties
 
 Metadata for a group.
@@ -1367,7 +1358,7 @@ Metadata for a group.
 | ---- | ---- | ----------- | -------- |
 | schemaType | [SchemaType](#schematype) | Schema type for the group. | Yes |
 | schemaValidationRules | [SchemaValidationRules](#schemavalidationrules) | Validation rules to apply while registering new schema. | Yes |
-| versionedBySchemaName | boolean | Flag to indicate whether to version schemas within the group by schema name. If set to true, addSchema will only validate against schemas that have the same schema name. | Yes |
+| allowMultipleSchemas | boolean | Flag to indicate whether to allow multiple schemas representing distinct objects to be registered in the group. | Yes |
 | properties | object | User defined Key value strings. | No |
 
 #### SchemaType
