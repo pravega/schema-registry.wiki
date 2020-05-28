@@ -984,7 +984,7 @@ Checks if given schema can be used for reads subject to compatibility policy in 
 
 |HTTP Code|Description|Schema|
 |---|---|---|
-|**200**|Schema can be used to read|No Content|
+|**200**|Schema read response|[CanRead](#canread)|
 |**404**|Group with given name not found|No Content|
 |**500**|Internal server error while fetching Group details|No Content|
 
@@ -1026,6 +1026,15 @@ Checks if given schema can be used for reads subject to compatibility policy in 
       "string" : "string"
     }
   }
+}
+```
+
+#### Example HTTP response
+
+##### Response 200
+```json
+{
+  "compatible" : true
 }
 ```
 
@@ -1208,7 +1217,7 @@ Checks if given schema is compatible with schemas in the registry for current po
 
 |HTTP Code|Description|Schema|
 |---|---|---|
-|**200**|Schema is valid|No Content|
+|**200**|Schema validation response|[Valid](#valid)|
 |**404**|Group with given name not found|No Content|
 |**500**|Internal server error while fetching Group details|No Content|
 
@@ -1255,6 +1264,15 @@ Checks if given schema is compatible with schemas in the registry for current po
       "string" : "[schemavalidationrule](#schemavalidationrule)"
     }
   }
+}
+```
+
+#### Example HTTP response
+
+##### Response 200
+```json
+{
+  "valid" : true
 }
 ```
 
