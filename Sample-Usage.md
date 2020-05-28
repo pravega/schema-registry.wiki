@@ -18,7 +18,7 @@ The configuration tells the SerializerFactory to automatically create the schema
     
     SerializerConfig serializerConfig = SerializerConfig.builder()
 	        .groupId(groupId).registryConfigOrClient(Either.left(config))
-                .autoCreateGroup(SchemaType.Avro).autoRegisterSchema(true)                
+                .autoCreateGroup(SerializationFormat.Avro).autoRegisterSchema(true)                
                 .build();
     
     Serializer<User> serializer = SerializerFactory
@@ -35,9 +35,9 @@ The configuration tells the SerializerFactory to automatically create the schema
     Serializer<User> deserializer = SerializerFactory.avroDeserializer(
 	                serializerConfig, AvroSchema.of(User.class));
 
-    EventStreamReader<Test1> reader = clientFactory.createReader(
+    EventStreamReader<User> reader = clientFactory.createReader(
 	                "r1", rg, deserializer, ReaderConfig.builder().build());
-    EventRead<Test1> event = reader.readNextEvent(1000);
+    EventRead<User> event = reader.readNextEvent(1000);
 ```
 
 ### Schema registry components 
@@ -119,20 +119,20 @@ As first step, the user needs to create schema group. Then it can add schemas an
 Create Group can be created in two ways programmatically:
 -    Instantiate Registry Client and call addGroup api on it
 ```
-        client.addGroup(groupId, schemaType, schemaValidationRules, 
+        client.addGroup(groupId, serializationFormat, schemaValidationRules, 
 		                true, Collections.emptyMap());
 ```
 -    Set `autoCreateGroup` in SerializerConfig
 ```
    SerializerConfig serializerConfig = SerializerConfig.builder()
                         .groupId(groupId)
-                        .autoCreateGroup(SchemaType.Avro)
+                        .autoCreateGroup(SerializationFormat.Avro)
                         .registryConfigOrClient(Either.left(config))
                         .build();
 
    SerializerConfig serializerConfig = SerializerConfig.builder()
                         .groupId(groupId)
-                        .autoCreateGroup(SchemaType.Avro, 
+                        .autoCreateGroup(SerializationFormat.Avro, 
 						    Compatibility.backward(), true)
                         .registryConfigOrClient(Either.left(config))
                         .build();
@@ -143,7 +143,7 @@ Create Group can be created in two ways programmatically:
 Similar to add group, addSchema can also be performed in two ways programmatically:
 -    Call addSchema api on schema registry client
 ```
-        SchemaInfo schemaInfo = new SchemaInfo("User", SchemaType.Avro, 
+        SchemaInfo schemaInfo = new SchemaInfo("User", SerializationFormat.Avro, 
                 schema.toString().getBytes(Charsets.UTF_8), ImmutableMap.of());
 
         VersionInfo version = client.addSchema(group, schemaInfo);
@@ -302,7 +302,7 @@ In following code example, `User` and `Address` are avro generated java classes.
 ```
     SerializerConfig serializerConfig = SerializerConfig.builder()
                                             .groupId(groupId)
-                                            .autoCreateGroup(schemaType,
+                                            .autoCreateGroup(serializationFormat,
                                                 Compatibility.backward(),
                                                 true)
                                             .autoRegisterSchema(true)
@@ -368,7 +368,7 @@ Users can also supply their custom serializers and deserializers which the seria
 The user supplied serializer and deserializer can be used with above factory methods for custom serialization formats. The user will supply their custom schema bytes wrapped under the schemaInfo object. The registry will register the schema for the group without attempting to parse the schema. 
 Note: for custom schema formats and custom serializers registry merely serves the schemas to the deserializers. 
 ```
-    SchemaInfo schemaInfo = new SchemaInfo("User", schemaType, myPojoSchemaBytes, Collections.emptyMap());
+    SchemaInfo schemaInfo = new SchemaInfo("User", serializationFormat, myPojoSchemaBytes, Collections.emptyMap());
     MySerializer mySerializer = new MySerializer();
 
     Serializer<MyPojo> serializer = SerializerFactory.customSerializer(
