@@ -832,7 +832,7 @@ Adds a new schema to the group
 |**201**|Successfully added schema to the group|[VersionInfo](#versioninfo)|
 |**404**|Group not found|No Content|
 |**409**|Incompatible schema|No Content|
-|**417**|Invalid schema type|No Content|
+|**417**|Invalid serialization format|No Content|
 |**500**|Internal server error while creating a Group|No Content|
 
 
@@ -1399,21 +1399,21 @@ Metadata for a group.
 
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
-| serializationFormat | [SerializationFormat](#serializationformat) | Schema type for the group. | Yes |
+| serializationFormat | [SerializationFormat](#serializationformat) | Serialization format for the group. | Yes |
 | schemaValidationRules | [SchemaValidationRules](#schemavalidationrules) | Validation rules to apply while registering new schema. | Yes |
 | allowMultipleTypes | boolean | Flag to indicate whether to allow multiple schemas representing distinct objects to be registered in the group. | Yes |
 | properties | object | User defined Key value strings. | No |
 
 #### SerializationFormat
 
-Schema type enum that lists different schema types supported by the service. To use additional Schema Type, use serializationFormat.Custom and supply customTypeName.
+Serialization format enum that lists different serialization formats supported by the service. To use additional Serialization Format, use serializationFormat.Custom and supply customTypeName.
 
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
 | serializationFormat | string |  | Yes |
 | customTypeName | string |  | No |
 
-Schema Type enum:
+Serialization Format enum:
 ```
   - Avro
   - Protobuf
@@ -1584,7 +1584,7 @@ Group History Record that describes each schema evolution - schema information, 
 | version | [VersionInfo](#versioninfo) | Schema version information object. | Yes |
 | validationRules | [SchemaValidationRules](#schemavalidationrules) | Schema validation rules applied. | Yes |
 | timestamp | long | Timestamp when the schema was added. | Yes |
-| schemaString | string | Schema as json string for schema types that registry service understands. | No |
+| schemaString | string | Schema as json string for serialization formats that registry service understands. | No |
 
 #### GroupHistory
 
