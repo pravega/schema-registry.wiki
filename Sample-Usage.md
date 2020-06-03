@@ -14,7 +14,7 @@ The following is an example of detailed configuration that tells the SerializerF
     
     // create serializer and deserializer
     SchemaRegistryClientConfig config = SchemaRegistryClientConfig.builder()
-	        .schemaRegistryUri(registryUri).build()).build();
+	        .schemaRegistryUri(registryUri).build();
     
     SerializerConfig serializerConfig = SerializerConfig.builder()
 	        .groupId(groupId).registryConfig(config)
