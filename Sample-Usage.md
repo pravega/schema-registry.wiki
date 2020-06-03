@@ -85,13 +85,13 @@ Example serializer config:
     // with registry client config 
     SerializerConfig serializerConfig = SerializerConfig.builder()
                                     .groupId(groupId)
-                                    .registryConfigOrClient(Either.left(config))
+                                    .registryConfig(config)
                                     .build();
 
     // with registry client
     SerializerConfig serializerConfig2 = SerializerConfig.builder()
                                     .groupId(groupId)
-                                    .registryConfigOrClient(Either.right(client))
+                                    .registryClient(client)
                                     .build();
 ```
 
@@ -127,14 +127,14 @@ Create Group can be created in two ways programmatically:
    SerializerConfig serializerConfig = SerializerConfig.builder()
                         .groupId(groupId)
                         .autoCreateGroup(SerializationFormat.Avro)
-                        .registryConfigOrClient(Either.left(config))
+                        .registryConfig(config)
                         .build();
 
    SerializerConfig serializerConfig = SerializerConfig.builder()
                         .groupId(groupId)
                         .autoCreateGroup(SerializationFormat.Avro, 
 						    Compatibility.backward(), true)
-                        .registryConfigOrClient(Either.left(config))
+                        .registryConfig(config)
                         .build();
 
 ```
@@ -155,7 +155,7 @@ by the serializer factory before instantiating the serializer.
         SerializerConfig serializerConfig = SerializerConfig.builder()
                     .groupId(groupId)
                     .autoRegisterSchema(true)
-                    .registryConfigOrClient(Either.left(config))
+                    .registryConfig(config)
                     .build();
 ```
 
@@ -238,7 +238,7 @@ Example writer:
 ```
     SerializerConfig serializerConfig = SerializerConfig.builder()
              .groupId(groupId)
-             .registryConfigOrClient(Either.left(config))
+             .registryConfig(config)
              .build();
 
     AvroSchema<User> schema = AvroSchema.of(User.class);
@@ -306,7 +306,7 @@ In following code example, `User` and `Address` are avro generated java classes.
                                                 Compatibility.backward(),
                                                 true)
                                             .autoRegisterSchema(true)
-                                            .registryConfigOrClient(Either.right(client))
+                                            .registryClient(client)
                                             .build();
 
     // add schemas into a map or type to schema.
@@ -413,7 +413,7 @@ Serializer library provides implementation for snappy and gzip codecs and has su
     SerializerConfig serializerConfig = SerializerConfig.builder()
          .groupId(groupId)
          .codec(CodecFactory.snappy())
-         .registryConfigOrClient(Either.right(client))
+         .registryClient(client)
          .build();
 ```
 
@@ -444,12 +444,12 @@ Usage with writers and readers:
              .groupId(groupId)
              .codec(myCodec)
              .autoRegisterCodec(true)
-             .registryConfigOrClient(Either.right(client))
+             .registryClient(client)
              .build();
 
     SerializerConfig deserializerConfig = SerializerConfig.builder()
              .groupId(groupId)
              .decoder(myCodec.getCodecType(), myCodec::decode)
-             .registryConfigOrClient(Either.right(client))
+             .registryClient(client)
              .build();
 ```
