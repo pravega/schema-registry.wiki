@@ -7,17 +7,17 @@ The following example demonstrates how schema registry avro serializer can be us
 Here, `User` is an avro generated java class. This is the object that will be written into and read from pravega streams. 
 
 SchemaRegistry's SerializerFactory provides avro serializers and deserializers that are instantiated with AvroSchema for User class. 
-The configuration tells the SerializerFactory to automatically create the schema registry `Group` and automatically register the supplied schema before using it. 
+The following is an example of detailed configuration that tells the SerializerFactory to automatically create the schema registry `Group` and automatically register the supplied schema before using it. The defaults for these are to not create the group and not add schema automatically. 
 
 ```
     String groupId = GroupIdGenerator.getGroupId(Type.QualifiedStreamName, scope, stream);
     
     // create serializer and deserializer
     SchemaRegistryClientConfig config = SchemaRegistryClientConfig.builder()
-	        .schemaRegistryUri(URI.create(registryUri)).build())).build();
+	        .schemaRegistryUri(registryUri).build()).build();
     
     SerializerConfig serializerConfig = SerializerConfig.builder()
-	        .groupId(groupId).registryConfigOrClient(Either.left(config))
+	        .groupId(groupId).registryConfig(config)
                 .autoCreateGroup(SerializationFormat.Avro).autoRegisterSchema(true)                
                 .build();
     
@@ -72,7 +72,7 @@ We will focus on the programatic usage of schema registry in this document. REST
 Instantiate schema registry client:
 ```
     SchemaRegistryClientConfig config = SchemaRegistryClientConfig.builder()
-	                                   .schemaRegistryUri(URI.create(registryUri)).build();
+	                                   .schemaRegistryUri(registryUri).build();
     SchemaRegistryClient client = SchemaRegistryClientFactory.createRegistryClient(config);
 ```
 
