@@ -32,7 +32,7 @@ The following is an example of detailed configuration that tells the SerializerF
     readerGroupManager.createReaderGroup(rg, ReaderGroupConfig.builder()
 	             .stream(NameUtils.getScopedStreamName(scope, stream)).build());
 
-    // To use the writer schema, replace `AvroSchema.of(User.class)` with `null`
+    // to use the writer schema, replace `AvroSchema.of(User.class)` with `null`
     Serializer<User> deserializer = SerializerFactory.avroDeserializer(
 	                serializerConfig, AvroSchema.of(User.class));
 
