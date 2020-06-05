@@ -23,10 +23,8 @@ REST APIs for Pravega Schema Registry.
 
 ### Tags
 
-* Codecs : Codecs related APIs
-* Encoding : Encoding related APIs
 * Group : Group related APIs
-* Schema : Schema related APIs
+* Schemas : Schema related APIs
 
 
 
@@ -52,11 +50,8 @@ Create a new Group
 
 |Name|Description|Schema|
 |---|---|---|
-|**allowMultipleTypes**  <br>*required*|**Example** : `true`|boolean|
 |**groupName**  <br>*required*|**Example** : `"string"`|string|
-|**properties**  <br>*optional*|**Example** : `{<br>  "string" : "string"<br>}`|< string, string > map|
-|**serializationFormat**  <br>*required*|**Example** : `"[serializationformat](#serializationformat)"`|[SerializationFormat](#serializationformat)|
-|**validationRules**  <br>*required*|**Example** : `"[schemavalidationrules](#schemavalidationrules)"`|[SchemaValidationRules](#schemavalidationrules)|
+|**groupProperties**  <br>*required*|**Example** : `"[groupproperties](#groupproperties)"`|[GroupProperties](#groupproperties)|
 
 
 #### Responses
@@ -90,19 +85,21 @@ Create a new Group
 ```json
 {
   "groupName" : "string",
-  "serializationFormat" : {
-    "serializationFormat" : "string",
-    "customTypeName" : "string"
-  },
-  "validationRules" : {
-    "rules" : {
-      "string" : "[schemavalidationrule](#schemavalidationrule)"
+  "groupProperties" : {
+    "serializationFormat" : {
+      "serializationFormat" : "string",
+      "customTypeName" : "string"
+    },
+    "schemaValidationRules" : {
+      "rules" : {
+        "string" : "[schemavalidationrule](#schemavalidationrule)"
+      }
+    },
+    "allowMultipleTypes" : true,
+    "properties" : {
+      "string" : "string"
     }
-  },
-  "properties" : {
-    "string" : "string"
-  },
-  "allowMultipleTypes" : true
+  }
 }
 ```
 
@@ -259,11 +256,11 @@ Delete a Group
 ```
 
 
-<a name="addcodec"></a>
-### POST /groups/{groupName}/codecs
+<a name="addcodectype"></a>
+### POST /groups/{groupName}/codecTypes
 
 #### Description
-Adds a new codec to the group.
+Adds a new codecType to the group.
 
 
 #### Parameters
@@ -271,23 +268,16 @@ Adds a new codec to the group.
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
-|**Body**|**AddCodec**  <br>*required*|The codec|[AddCodec](#addcodec-addcodec)|
-
-<a name="addcodec-addcodec"></a>
-**AddCodec**
-
-|Name|Description|Schema|
-|---|---|---|
-|**codec**  <br>*required*|**Example** : `"[codectype](#codectype)"`|[CodecType](#codectype)|
+|**Body**|**codecType**  <br>*required*|The codecType|string|
 
 
 #### Responses
 
 |HTTP Code|Description|Schema|
 |---|---|---|
-|**201**|Successfully added codec to group|No Content|
+|**201**|Successfully added codecType to group|No Content|
 |**404**|Group not found|No Content|
-|**500**|Internal server error while creating a Group|No Content|
+|**500**|Internal server error while registering codectype to a Group|No Content|
 
 
 #### Consumes
@@ -297,36 +287,28 @@ Adds a new codec to the group.
 
 #### Tags
 
-* Codecs
+* Group
 
 
 #### Example HTTP request
 
 ##### Request path
 ```
-/groups/string/codecs
+/groups/string/codecTypes
 ```
 
 
 ##### Request body
 ```json
-{
-  "codec" : {
-    "codecType" : "string",
-    "customTypeName" : "string",
-    "properties" : {
-      "string" : "string"
-    }
-  }
-}
+{ }
 ```
 
 
-<a name="getcodecslist"></a>
-### GET /groups/{groupName}/codecs
+<a name="getcodectypeslist"></a>
+### GET /groups/{groupName}/codecTypes
 
 #### Description
-Get codecs for the group.
+Get codecTypes for the group.
 
 
 #### Parameters
@@ -340,9 +322,9 @@ Get codecs for the group.
 
 |HTTP Code|Description|Schema|
 |---|---|---|
-|**200**|Found Codecs|[CodecsList](#codecslist)|
+|**200**|Found CodecTypes|[CodecTypesList](#codectypeslist)|
 |**404**|Group or encoding id with given name not found|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
+|**500**|Internal server error while fetching codecTypes registered|No Content|
 
 
 #### Produces
@@ -352,14 +334,14 @@ Get codecs for the group.
 
 #### Tags
 
-* Codecs
+* Group
 
 
 #### Example HTTP request
 
 ##### Request path
 ```
-/groups/string/codecs
+/groups/string/codecTypes
 ```
 
 
@@ -368,13 +350,7 @@ Get codecs for the group.
 ##### Response 200
 ```json
 {
-  "codecTypes" : [ {
-    "codecType" : "string",
-    "customTypeName" : "string",
-    "properties" : {
-      "string" : "string"
-    }
-  } ]
+  "codecTypes" : [ "string" ]
 }
 ```
 
@@ -383,7 +359,7 @@ Get codecs for the group.
 ### PUT /groups/{groupName}/encodings
 
 #### Description
-Get an encoding id that uniquely identifies a schema version and codec pair.
+Get an encoding id that uniquely identifies a schema version and codec type pair.
 
 
 #### Parameters
@@ -398,7 +374,7 @@ Get an encoding id that uniquely identifies a schema version and codec pair.
 
 |Name|Description|Schema|
 |---|---|---|
-|**codecType**  <br>*required*|**Example** : `"[codectype](#codectype)"`|[CodecType](#codectype)|
+|**codecType**  <br>*required*|**Example** : `"string"`|string|
 |**versionInfo**  <br>*required*|**Example** : `"[versioninfo](#versioninfo)"`|[VersionInfo](#versioninfo)|
 
 
@@ -407,9 +383,9 @@ Get an encoding id that uniquely identifies a schema version and codec pair.
 |HTTP Code|Description|Schema|
 |---|---|---|
 |**200**|Found Encoding|[EncodingId](#encodingid)|
-|**404**|Group or encoding id with given name not found|No Content|
-|**412**|Codec not registered|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
+|**404**|Group with given name or version not found|No Content|
+|**412**|Codec type not registered|No Content|
+|**500**|Internal server error while getting encoding id|No Content|
 
 
 #### Consumes
@@ -424,7 +400,7 @@ Get an encoding id that uniquely identifies a schema version and codec pair.
 
 #### Tags
 
-* Encoding
+* Group
 
 
 #### Example HTTP request
@@ -443,13 +419,7 @@ Get an encoding id that uniquely identifies a schema version and codec pair.
     "version" : 0,
     "ordinal" : 0
   },
-  "codecType" : {
-    "codecType" : "string",
-    "customTypeName" : "string",
-    "properties" : {
-      "string" : "string"
-    }
-  }
+  "codecType" : "string"
 }
 ```
 
@@ -475,7 +445,7 @@ Get the encoding information corresponding to the encoding id.
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
-|**Path**|**encodingId**  <br>*required*|Encoding id that identifies a unique combination of schema and codec|integer (int32)|
+|**Path**|**encodingId**  <br>*required*|Encoding id that identifies a unique combination of schema and codec type|integer (int32)|
 |**Path**|**groupName**  <br>*required*|Group name|string|
 
 
@@ -485,7 +455,7 @@ Get the encoding information corresponding to the encoding id.
 |---|---|---|
 |**200**|Found Encoding|[EncodingInfo](#encodinginfo)|
 |**404**|Group or encoding id with given name not found|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
+|**500**|Internal server error while getting encoding info corresponding to encoding id|No Content|
 
 
 #### Produces
@@ -495,7 +465,7 @@ Get the encoding information corresponding to the encoding id.
 
 #### Tags
 
-* Encoding
+* Group
 
 
 #### Example HTTP request
@@ -527,13 +497,7 @@ Get the encoding information corresponding to the encoding id.
     "version" : 0,
     "ordinal" : 0
   },
-  "codecType" : {
-    "codecType" : "string",
-    "customTypeName" : "string",
-    "properties" : {
-      "string" : "string"
-    }
-  }
+  "codecType" : "string"
 }
 ```
 
@@ -558,7 +522,7 @@ Fetch the history of schema evolution of a Group
 |---|---|---|
 |**200**|Found Group history|[GroupHistory](#grouphistory)|
 |**404**|Group with given name not found|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
+|**500**|Internal server error while fetching Group history|No Content|
 
 
 #### Produces
@@ -613,59 +577,6 @@ Fetch the history of schema evolution of a Group
 ```
 
 
-<a name="getschemavalidationrules"></a>
-### GET /groups/{groupName}/rules
-
-#### Description
-Fetch the schema validation rules configured for the Group
-
-
-#### Parameters
-
-|Type|Name|Description|Schema|
-|---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-
-
-#### Responses
-
-|HTTP Code|Description|Schema|
-|---|---|---|
-|**200**|Found Group schema validation rules|[SchemaValidationRules](#schemavalidationrules)|
-|**404**|Group with given name not found|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
-
-
-#### Produces
-
-* `application/json`
-
-
-#### Tags
-
-* Group
-
-
-#### Example HTTP request
-
-##### Request path
-```
-/groups/string/rules
-```
-
-
-#### Example HTTP response
-
-##### Response 200
-```json
-{
-  "rules" : {
-    "string" : "[schemavalidationrule](#schemavalidationrule)"
-  }
-}
-```
-
-
 <a name="updateschemavalidationrules"></a>
 ### PUT /groups/{groupName}/rules
 
@@ -696,7 +607,7 @@ update schema validation rules of an existing Group
 |**200**|Updated schema validation policy|No Content|
 |**404**|Group with given name not found|No Content|
 |**409**|Write conflict|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
+|**500**|Internal server error while updating Group's schema validation rules|No Content|
 
 
 #### Consumes
@@ -738,7 +649,7 @@ update schema validation rules of an existing Group
 ### GET /groups/{groupName}/schemas
 
 #### Description
-Fetch latest schema versions for all objects identified by SchemaInfo#type under a Group.
+Fetch latest schema versions for all objects identified by SchemaInfo#type under a Group. If query param type is specified then latest schema for the type is returned.
 
 
 #### Parameters
@@ -746,6 +657,7 @@ Fetch latest schema versions for all objects identified by SchemaInfo#type under
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**type**  <br>*optional*|Type of object|string|
 
 
 #### Responses
@@ -754,7 +666,7 @@ Fetch latest schema versions for all objects identified by SchemaInfo#type under
 |---|---|---|
 |**200**|Latest schemas for all objects identified by SchemaInfo#type under the group|[SchemaVersionsList](#schemaversionslist)|
 |**404**|Group with given name not found|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
+|**500**|Internal server error while fetching Group's latest schemas|No Content|
 
 
 #### Produces
@@ -764,7 +676,7 @@ Fetch latest schema versions for all objects identified by SchemaInfo#type under
 
 #### Tags
 
-* Schema
+* Group
 
 
 #### Example HTTP request
@@ -814,15 +726,7 @@ Adds a new schema to the group
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
-|**Query**|**type**  <br>*optional*|Type of object the schema describes.|string|
-|**Body**|**AddSchemaRequest**  <br>*required*|Add new schema to group|[AddSchemaRequest](#addschema-addschemarequest)|
-
-<a name="addschema-addschemarequest"></a>
-**AddSchemaRequest**
-
-|Name|Description|Schema|
-|---|---|---|
-|**schemaInfo**  <br>*required*|**Example** : `"[schemainfo](#schemainfo)"`|[SchemaInfo](#schemainfo)|
+|**Body**|**schemaInfo**  <br>*required*|Add new schema to group|[SchemaInfo](#schemainfo)|
 
 
 #### Responses
@@ -833,7 +737,7 @@ Adds a new schema to the group
 |**404**|Group not found|No Content|
 |**409**|Incompatible schema|No Content|
 |**417**|Invalid serialization format|No Content|
-|**500**|Internal server error while creating a Group|No Content|
+|**500**|Internal server error while adding schema to group|No Content|
 
 
 #### Consumes
@@ -848,7 +752,7 @@ Adds a new schema to the group
 
 #### Tags
 
-* Schema
+* Group
 
 
 #### Example HTTP request
@@ -862,16 +766,14 @@ Adds a new schema to the group
 ##### Request body
 ```json
 {
-  "schemaInfo" : {
-    "type" : "string",
-    "serializationFormat" : {
-      "serializationFormat" : "string",
-      "customTypeName" : "string"
-    },
-    "schemaData" : "string",
-    "properties" : {
-      "string" : "string"
-    }
+  "type" : "string",
+  "serializationFormat" : {
+    "serializationFormat" : "string",
+    "customTypeName" : "string"
+  },
+  "schemaData" : "string",
+  "properties" : {
+    "string" : "string"
   }
 }
 ```
@@ -889,75 +791,6 @@ Adds a new schema to the group
 ```
 
 
-<a name="getschemaversions"></a>
-### GET /groups/{groupName}/schemas/versions
-
-#### Description
-Get all schema versions for the group
-
-
-#### Parameters
-
-|Type|Name|Description|Schema|
-|---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-|**Query**|**type**  <br>*optional*|Type of object the schema describes.|string|
-
-
-#### Responses
-
-|HTTP Code|Description|Schema|
-|---|---|---|
-|**200**|Versioned history of schemas registered under the group|[SchemaVersionsList](#schemaversionslist)|
-|**404**|Group with given name not found|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
-
-
-#### Produces
-
-* `application/json`
-
-
-#### Tags
-
-* Schema
-
-
-#### Example HTTP request
-
-##### Request path
-```
-/groups/string/schemas/versions
-```
-
-
-#### Example HTTP response
-
-##### Response 200
-```json
-{
-  "schemas" : [ {
-    "schemaInfo" : {
-      "type" : "string",
-      "serializationFormat" : {
-        "serializationFormat" : "string",
-        "customTypeName" : "string"
-      },
-      "schemaData" : "string",
-      "properties" : {
-        "string" : "string"
-      }
-    },
-    "version" : {
-      "type" : "string",
-      "version" : 0,
-      "ordinal" : 0
-    }
-  } ]
-}
-```
-
-
 <a name="canread"></a>
 ### POST /groups/{groupName}/schemas/versions/canRead
 
@@ -970,23 +803,16 @@ Checks if given schema can be used for reads subject to compatibility policy in 
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
-|**Body**|**CanReadRequest**  <br>*required*|Checks if schema can be used to read the data in the stream based on compatibility rules.|[CanReadRequest](#canread-canreadrequest)|
-
-<a name="canread-canreadrequest"></a>
-**CanReadRequest**
-
-|Name|Description|Schema|
-|---|---|---|
-|**schemaInfo**  <br>*required*|**Example** : `"[schemainfo](#schemainfo)"`|[SchemaInfo](#schemainfo)|
+|**Body**|**schemaInfo**  <br>*required*|Checks if schema can be used to read the data in the stream based on compatibility rules.|[SchemaInfo](#schemainfo)|
 
 
 #### Responses
 
 |HTTP Code|Description|Schema|
 |---|---|---|
-|**200**|Schema read response|[CanRead](#canread)|
+|**200**|Response to tell whether schema can be used to read existing schemas|[CanRead](#canread)|
 |**404**|Group with given name not found|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
+|**500**|Internal server error while checking schema for readability|No Content|
 
 
 #### Consumes
@@ -1001,7 +827,7 @@ Checks if given schema can be used for reads subject to compatibility policy in 
 
 #### Tags
 
-* Schema
+* Group
 
 
 #### Example HTTP request
@@ -1015,19 +841,18 @@ Checks if given schema can be used for reads subject to compatibility policy in 
 ##### Request body
 ```json
 {
-  "schemaInfo" : {
-    "type" : "string",
-    "serializationFormat" : {
-      "serializationFormat" : "string",
-      "customTypeName" : "string"
-    },
-    "schemaData" : "string",
-    "properties" : {
-      "string" : "string"
-    }
+  "type" : "string",
+  "serializationFormat" : {
+    "serializationFormat" : "string",
+    "customTypeName" : "string"
+  },
+  "schemaData" : "string",
+  "properties" : {
+    "string" : "string"
   }
 }
 ```
+
 
 #### Example HTTP response
 
@@ -1051,14 +876,7 @@ Get the version for the schema if it is registered. It does not automatically re
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
-|**Body**|**GetSchemaVersion**  <br>*required*|Get schema corresponding to the version|[GetSchemaVersion](#getschemaversion-getschemaversion)|
-
-<a name="getschemaversion-getschemaversion"></a>
-**GetSchemaVersion**
-
-|Name|Description|Schema|
-|---|---|---|
-|**schemaInfo**  <br>*required*|**Example** : `"[schemainfo](#schemainfo)"`|[SchemaInfo](#schemainfo)|
+|**Body**|**schemaInfo**  <br>*required*|Get schema corresponding to the version|[SchemaInfo](#schemainfo)|
 
 
 #### Responses
@@ -1067,7 +885,7 @@ Get the version for the schema if it is registered. It does not automatically re
 |---|---|---|
 |**200**|Schema version|[VersionInfo](#versioninfo)|
 |**404**|Group with given name not found|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
+|**500**|Internal server error fetching version for schema|No Content|
 
 
 #### Consumes
@@ -1082,7 +900,7 @@ Get the version for the schema if it is registered. It does not automatically re
 
 #### Tags
 
-* Schema
+* Group
 
 
 #### Example HTTP request
@@ -1096,16 +914,14 @@ Get the version for the schema if it is registered. It does not automatically re
 ##### Request body
 ```json
 {
-  "schemaInfo" : {
-    "type" : "string",
-    "serializationFormat" : {
-      "serializationFormat" : "string",
-      "customTypeName" : "string"
-    },
-    "schemaData" : "string",
-    "properties" : {
-      "string" : "string"
-    }
+  "type" : "string",
+  "serializationFormat" : {
+    "serializationFormat" : "string",
+    "customTypeName" : "string"
+  },
+  "schemaData" : "string",
+  "properties" : {
+    "string" : "string"
   }
 }
 ```
@@ -1119,73 +935,6 @@ Get the version for the schema if it is registered. It does not automatically re
   "type" : "string",
   "version" : 0,
   "ordinal" : 0
-}
-```
-
-
-<a name="getlatestschema"></a>
-### GET /groups/{groupName}/schemas/versions/latest
-
-#### Description
-Get latest schema for the group.
-
-
-#### Parameters
-
-|Type|Name|Description|Schema|
-|---|---|---|---|
-|**Path**|**groupName**  <br>*required*|Group name|string|
-|**Query**|**type**  <br>*optional*|Type of object|string|
-
-
-#### Responses
-
-|HTTP Code|Description|Schema|
-|---|---|---|
-|**200**|Found Group properties|[SchemaWithVersion](#schemawithversion)|
-|**404**|Group with given name not found|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
-
-
-#### Produces
-
-* `application/json`
-
-
-#### Tags
-
-* Schema
-
-
-#### Example HTTP request
-
-##### Request path
-```
-/groups/string/schemas/versions/latest
-```
-
-
-#### Example HTTP response
-
-##### Response 200
-```json
-{
-  "schemaInfo" : {
-    "type" : "string",
-    "serializationFormat" : {
-      "serializationFormat" : "string",
-      "customTypeName" : "string"
-    },
-    "schemaData" : "string",
-    "properties" : {
-      "string" : "string"
-    }
-  },
-  "version" : {
-    "type" : "string",
-    "version" : 0,
-    "ordinal" : 0
-  }
 }
 ```
 
@@ -1219,7 +968,7 @@ Checks if given schema is compatible with schemas in the registry for current po
 |---|---|---|
 |**200**|Schema validation response|[Valid](#valid)|
 |**404**|Group with given name not found|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
+|**500**|Internal server error while trying to validate schema|No Content|
 
 
 #### Consumes
@@ -1234,7 +983,7 @@ Checks if given schema is compatible with schemas in the registry for current po
 
 #### Tags
 
-* Schema
+* Group
 
 
 #### Example HTTP request
@@ -1267,6 +1016,7 @@ Checks if given schema is compatible with schemas in the registry for current po
 }
 ```
 
+
 #### Example HTTP response
 
 ##### Response 200
@@ -1289,7 +1039,7 @@ Get schema from the version ordinal that uniquely identifies the schema in the g
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
-|**Path**|**version**  <br>*required*|Version ordinal|integer (int32)|
+|**Path**|**versionOrdinal**  <br>*required*|Version ordinal|integer (int32)|
 
 
 #### Responses
@@ -1298,7 +1048,7 @@ Get schema from the version ordinal that uniquely identifies the schema in the g
 |---|---|---|
 |**200**|Schema corresponding to the version|[SchemaInfo](#schemainfo)|
 |**404**|Group with given name not found|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
+|**500**|Internal server error while fetching schema from version|No Content|
 
 
 #### Produces
@@ -1308,14 +1058,14 @@ Get schema from the version ordinal that uniquely identifies the schema in the g
 
 #### Tags
 
-* Schema
+* Group
 
 
 #### Example HTTP request
 
 ##### Request path
 ```
-/groups/string/schemas/versions/{versionOrdinal}
+/groups/string/schemas/versions/0
 ```
 
 
@@ -1349,7 +1099,7 @@ Delete schema version from the group.
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
-|**Path**|**version**  <br>*required*|Version ordinal|integer (int32)|
+|**Path**|**versionOrdinal**  <br>*required*|Version ordinal|integer (int32)|
 
 
 #### Responses
@@ -1358,7 +1108,53 @@ Delete schema version from the group.
 |---|---|---|
 |**204**|Schema corresponding to the version|No Content|
 |**404**|Group with given name not found|No Content|
-|**500**|Internal server error while fetching Group details|No Content|
+|**500**|Internal server error while deleting schema from group|No Content|
+
+
+#### Produces
+
+* `application/json`
+
+
+#### Tags
+
+* Group
+
+
+#### Example HTTP request
+
+##### Request path
+```
+/groups/string/schemas/versions/0
+```
+
+
+<a name="getschemareferences"></a>
+### POST /schemas/addedTo
+
+#### Description
+Gets a map of groups to version info where the schema if it is registered. SchemaInfo#properties is ignored while comparing the schema.
+
+
+#### Parameters
+
+|Type|Name|Description|Schema|
+|---|---|---|---|
+|**Body**|**schemaInfo**  <br>*required*|Get schema references for the supplied schema|[SchemaInfo](#schemainfo)|
+
+
+#### Responses
+
+|HTTP Code|Description|Schema|
+|---|---|---|
+|**200**|Schema version|[AddedTo](#addedto)|
+|**404**|Schema not found|No Content|
+|**500**|Internal server error while fetching Schema references|No Content|
+
+
+#### Consumes
+
+* `application/json`
 
 
 #### Produces
@@ -1375,8 +1171,39 @@ Delete schema version from the group.
 
 ##### Request path
 ```
-/groups/string/schemas/versions/{versionOrdinal}
+/schemas/addedTo
 ```
+
+
+##### Request body
+```json
+{
+  "type" : "string",
+  "serializationFormat" : {
+    "serializationFormat" : "string",
+    "customTypeName" : "string"
+  },
+  "schemaData" : "string",
+  "properties" : {
+    "string" : "string"
+  }
+}
+```
+
+
+#### Example HTTP response
+
+##### Response 200
+```json
+{
+  "groups" : {
+    "string" : "[versioninfo](#versioninfo)"
+  }
+}
+```
+
+
+
 
 
 
@@ -1460,23 +1287,6 @@ List of schemas with their versions.
 | ---- | ---- | ----------- | -------- |
 | schemas | [ [SchemaWithVersion](#schemawithversion) ] | List of schemas with their versions. | No |
 
-#### CodecType
-
-Type of codec. For custom codec use codecType.Custom with customTypeName and optionally additional properties.
-
-| Name | Type | Description | Required |
-| ---- | ---- | ----------- | -------- |
-| codecType | string | Code Type enum. | Yes |
-| customTypeName | string | Custom type name when codecType.custom is chosen. | No |
-| properties | object | Optional additional key value string for codecType.cusom. | No |
-
-Codec Type enum:
-```
-  - None
-  - Snappy
-  - Gzip
-  - Custom
-```
 #### EncodingId
 
 Encoding id that uniquely identifies a schema version and codec pair.
@@ -1493,7 +1303,7 @@ Encoding information object that resolves the schema version and codec used for 
 | ---- | ---- | ----------- | -------- |
 | schemaInfo | [SchemaInfo](#schemainfo) | Schema information object. | Yes |
 | versionInfo | [VersionInfo](#versioninfo) | Version information object. | Yes |
-| codecType | [CodecType](#codectype) | Codec type object. | Yes |
+| codecType | String | Codec type object. | Yes |
 
 #### Compatibility
 
@@ -1556,7 +1366,7 @@ Response object for listCodecTypes.
 
 | Name | Type | Description | Required |
 | ---- | ---- | ----------- | -------- |
-| codecTypes | [ [CodecType](#codectype) ] | List of codecTypes. | No |
+| codecTypes | [ String ] | List of codecTypes. These are expressed as MIME types | No |
 
 #### Valid
 
