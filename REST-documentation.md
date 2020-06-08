@@ -43,6 +43,7 @@ Create a new Group
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to create group|string|
 |**Body**|**CreateGroupRequest**  <br>*required*|The Group configuration|[CreateGroupRequest](#creategroup-creategrouprequest)|
 
 <a name="creategroup-creategrouprequest"></a>
@@ -108,7 +109,7 @@ Create a new Group
 ### GET /groups
 
 #### Description
-List all groups
+List all groups within the namespace. If namespace is not specified, All groups in default namespace are listed.
 
 
 #### Parameters
@@ -117,6 +118,7 @@ List all groups
 |---|---|---|---|
 |**Query**|**continuationToken**  <br>*optional*|Continuation token|string|
 |**Query**|**limit**  <br>*optional*|The numbers of items to return|integer|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to look up groups|string|
 
 
 #### Responses
@@ -170,6 +172,7 @@ Fetch the properties of an existing Group
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
 
 
 #### Responses
@@ -233,6 +236,7 @@ Delete a Group
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
 
 
 #### Responses
@@ -268,6 +272,7 @@ Adds a new codecType to the group.
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
 |**Body**|**codecType**  <br>*required*|The codecType|string|
 
 
@@ -316,6 +321,7 @@ Get codecTypes for the group.
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
 
 
 #### Responses
@@ -367,6 +373,7 @@ Get an encoding id that uniquely identifies a schema version and codec type pair
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
 |**Body**|**GetEncodingIdRequest**  <br>*required*|Get schema corresponding to the version|[GetEncodingIdRequest](#getencodingid-getencodingidrequest)|
 
 <a name="getencodingid-getencodingidrequest"></a>
@@ -447,6 +454,7 @@ Get the encoding information corresponding to the encoding id.
 |---|---|---|---|
 |**Path**|**encodingId**  <br>*required*|Encoding id that identifies a unique combination of schema and codec type|integer (int32)|
 |**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
 
 
 #### Responses
@@ -514,6 +522,7 @@ Fetch the history of schema evolution of a Group
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
 
 
 #### Responses
@@ -589,6 +598,7 @@ update schema validation rules of an existing Group
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
 |**Body**|**UpdateValidationRulesRequest**  <br>*required*|update group policy|[UpdateValidationRulesRequest](#updateschemavalidationrules-updatevalidationrulesrequest)|
 
 <a name="updateschemavalidationrules-updatevalidationrulesrequest"></a>
@@ -657,6 +667,7 @@ Fetch latest schema versions for all objects identified by SchemaInfo#type under
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
 |**Query**|**type**  <br>*optional*|Type of object|string|
 
 
@@ -726,6 +737,7 @@ Adds a new schema to the group
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
 |**Body**|**schemaInfo**  <br>*required*|Add new schema to group|[SchemaInfo](#schemainfo)|
 
 
@@ -791,6 +803,76 @@ Adds a new schema to the group
 ```
 
 
+<a name="getschemaversions"></a>
+### GET /groups/{groupName}/schemas/versions
+
+#### Description
+Get all schema versions for the group
+
+
+#### Parameters
+
+|Type|Name|Description|Schema|
+|---|---|---|---|
+|**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
+|**Query**|**type**  <br>*optional*|Type of object the schema describes.|string|
+
+
+#### Responses
+
+|HTTP Code|Description|Schema|
+|---|---|---|
+|**200**|Versioned history of schemas registered under the group|[SchemaVersionsList](#schemaversionslist)|
+|**404**|Group with given name not found|No Content|
+|**500**|Internal server error while fetching Group schema versions|No Content|
+
+
+#### Produces
+
+* `application/json`
+
+
+#### Tags
+
+* Group
+
+
+#### Example HTTP request
+
+##### Request path
+```
+/groups/string/schemas/versions
+```
+
+
+#### Example HTTP response
+
+##### Response 200
+```json
+{
+  "schemas" : [ {
+    "schemaInfo" : {
+      "type" : "string",
+      "serializationFormat" : {
+        "serializationFormat" : "string",
+        "customTypeName" : "string"
+      },
+      "schemaData" : "string",
+      "properties" : {
+        "string" : "string"
+      }
+    },
+    "version" : {
+      "type" : "string",
+      "version" : 0,
+      "ordinal" : 0
+    }
+  } ]
+}
+```
+
+
 <a name="canread"></a>
 ### POST /groups/{groupName}/schemas/versions/canRead
 
@@ -803,6 +885,7 @@ Checks if given schema can be used for reads subject to compatibility policy in 
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
 |**Body**|**schemaInfo**  <br>*required*|Checks if schema can be used to read the data in the stream based on compatibility rules.|[SchemaInfo](#schemainfo)|
 
 
@@ -876,6 +959,7 @@ Get the version for the schema if it is registered. It does not automatically re
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
 |**Body**|**schemaInfo**  <br>*required*|Get schema corresponding to the version|[SchemaInfo](#schemainfo)|
 
 
@@ -951,6 +1035,7 @@ Checks if given schema is compatible with schemas in the registry for current po
 |Type|Name|Description|Schema|
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
 |**Body**|**ValidateRequest**  <br>*required*|Checks if schema is valid with respect to supplied validation rules|[ValidateRequest](#validate-validaterequest)|
 
 <a name="validate-validaterequest"></a>
@@ -1027,7 +1112,7 @@ Checks if given schema is compatible with schemas in the registry for current po
 ```
 
 
-<a name="getschemafromversion"></a>
+<a name="getschemafromversionordinal"></a>
 ### GET /groups/{groupName}/schemas/versions/{versionOrdinal}
 
 #### Description
@@ -1040,6 +1125,7 @@ Get schema from the version ordinal that uniquely identifies the schema in the g
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
 |**Path**|**versionOrdinal**  <br>*required*|Version ordinal|integer (int32)|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
 
 
 #### Responses
@@ -1087,11 +1173,11 @@ Get schema from the version ordinal that uniquely identifies the schema in the g
 ```
 
 
-<a name="deleteschemaversion"></a>
+<a name="deleteschemaversionordinal"></a>
 ### DELETE /groups/{groupName}/schemas/versions/{versionOrdinal}
 
 #### Description
-Delete schema version from the group.
+Delete schema identified by version from the group.
 
 
 #### Parameters
@@ -1100,6 +1186,7 @@ Delete schema version from the group.
 |---|---|---|---|
 |**Path**|**groupName**  <br>*required*|Group name|string|
 |**Path**|**versionOrdinal**  <br>*required*|Version ordinal|integer (int32)|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
 
 
 #### Responses
@@ -1129,6 +1216,112 @@ Delete schema version from the group.
 ```
 
 
+<a name="getschemafromversion"></a>
+### GET /groups/{groupName}/schemas/{type}/versions/{version}
+
+#### Description
+Get schema from the version ordinal that uniquely identifies the schema in the group.
+
+
+#### Parameters
+
+|Type|Name|Description|Schema|
+|---|---|---|---|
+|**Path**|**groupName**  <br>*required*|Group name|string|
+|**Path**|**type**  <br>*required*|Schema type from SchemaInfo#type or VersionInfo#type|string|
+|**Path**|**version**  <br>*required*|Version number|integer (int32)|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
+
+
+#### Responses
+
+|HTTP Code|Description|Schema|
+|---|---|---|
+|**200**|Schema corresponding to the version|[SchemaInfo](#schemainfo)|
+|**404**|Group with given name not found|No Content|
+|**500**|Internal server error while fetching schema from version|No Content|
+
+
+#### Produces
+
+* `application/json`
+
+
+#### Tags
+
+* Group
+
+
+#### Example HTTP request
+
+##### Request path
+```
+/groups/string/schemas/string/versions/0
+```
+
+
+#### Example HTTP response
+
+##### Response 200
+```json
+{
+  "type" : "string",
+  "serializationFormat" : {
+    "serializationFormat" : "string",
+    "customTypeName" : "string"
+  },
+  "schemaData" : "string",
+  "properties" : {
+    "string" : "string"
+  }
+}
+```
+
+
+<a name="deleteschemaversion"></a>
+### DELETE /groups/{groupName}/schemas/{type}/versions/{version}
+
+#### Description
+Delete schema version from the group.
+
+
+#### Parameters
+
+|Type|Name|Description|Schema|
+|---|---|---|---|
+|**Path**|**groupName**  <br>*required*|Group name|string|
+|**Path**|**type**  <br>*required*|Schema type from SchemaInfo#type or VersionInfo#type|string|
+|**Path**|**version**  <br>*required*|Version number|integer (int32)|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup group. If no namespace is specified, default namespace is used.|string|
+
+
+#### Responses
+
+|HTTP Code|Description|Schema|
+|---|---|---|
+|**204**|Schema corresponding to the version|No Content|
+|**404**|Group with given name not found|No Content|
+|**500**|Internal server error while deleting schema from group|No Content|
+
+
+#### Produces
+
+* `application/json`
+
+
+#### Tags
+
+* Group
+
+
+#### Example HTTP request
+
+##### Request path
+```
+/groups/string/schemas/string/versions/0
+```
+
+
 <a name="getschemareferences"></a>
 ### POST /schemas/addedTo
 
@@ -1140,6 +1333,7 @@ Gets a map of groups to version info where the schema if it is registered. Schem
 
 |Type|Name|Description|Schema|
 |---|---|---|---|
+|**Query**|**namespace**  <br>*optional*|Namespace in which to lookup schemas used in groups. If no namespace is specified, default namespace is used.|string|
 |**Body**|**schemaInfo**  <br>*required*|Get schema references for the supplied schema|[SchemaInfo](#schemainfo)|
 
 
@@ -1164,7 +1358,7 @@ Gets a map of groups to version info where the schema if it is registered. Schem
 
 #### Tags
 
-* Schema
+* Schemas
 
 
 #### Example HTTP request
@@ -1201,8 +1395,6 @@ Gets a map of groups to version info where the schema if it is registered. Schem
   }
 }
 ```
-
-
 
 
 
