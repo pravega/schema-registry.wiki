@@ -1552,7 +1552,7 @@ Only rule supported currently is Compatibility.
 }
 ```
 
-#### CodecsList
+#### CodecTypesList
 
 Response object for listCodecTypes.
 
