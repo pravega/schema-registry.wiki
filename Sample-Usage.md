@@ -10,7 +10,7 @@ SchemaRegistry's SerializerFactory provides avro serializers and deserializers t
 The following is an example of detailed configuration that tells the SerializerFactory to automatically create the schema registry `Group` and automatically register the supplied schema before using it. The defaults for these are to not create the group and not add schema automatically. 
 
 ```
-    String groupId = GroupIdGenerator.getGroupId(Type.QualifiedStreamName, scope, stream);
+
     
     // create serializer and deserializer
     SchemaRegistryClientConfig config = SchemaRegistryClientConfig.builder()
@@ -312,8 +312,8 @@ In following code example, `User` and `Address` are avro generated java classes.
 
     // add schemas into a map or type to schema.
     Map<Class<? extends SpecificRecordBase>, AvroSchema<SpecificRecordBase>> map = new HashMap<>();
-    map.put(User.class, AvroSchema.ofBaseType(User.class));
-    map.put(Address.class, AvroSchema.ofBaseType(Address.class));
+    map.put(User.class, AvroSchema.ofSpecificRecord(User.class));
+    map.put(Address.class, AvroSchema.ofSpecificRecord(Address.class));
         
     Serializer<SpecificRecordBase> serializer = SerializerFactory.avroMultiTypeSerializer(
 	            serializerConfig, map);
@@ -450,7 +450,9 @@ Usage with writers and readers:
 
     SerializerConfig deserializerConfig = SerializerConfig.builder()
              .groupId(groupId)
-             .decoder(myCodec.getCodecType(), myCodec::decode)
+             .addDecoder(CodecFactory.GZIP, CodecFactory.gzip::decode)
+             .addDecoder(CodecFactory.SNAPPY, CodecFactory.snappy::decode)
+             .addDecoder(myCodec.getCodecType(), myCodec::decode)
              .registryClient(client)
              .build();
 ```
