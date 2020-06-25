@@ -18,7 +18,7 @@ The following is an example of detailed configuration that tells the SerializerF
     
     SerializerConfig serializerConfig = SerializerConfig.builder()
 	        .groupId(groupId).registryConfig(config)
-                .autoCreateGroup(SerializationFormat.Avro).autoRegisterSchema(true)                
+                .createGroup(SerializationFormat.Avro).registerSchema(true)                
                 .build();
     
     Serializer<User> serializer = SerializerFactory
@@ -123,17 +123,17 @@ Create Group can be created in two ways programmatically:
         client.addGroup(groupId, serializationFormat, schemaValidationRules, 
 		                true, Collections.emptyMap());
 ```
--    Set `autoCreateGroup` in SerializerConfig
+-    Set `createGroup` in SerializerConfig
 ```
    SerializerConfig serializerConfig = SerializerConfig.builder()
                         .groupId(groupId)
-                        .autoCreateGroup(SerializationFormat.Avro)
+                        .createGroup(SerializationFormat.Avro)
                         .registryConfig(config)
                         .build();
 
    SerializerConfig serializerConfig = SerializerConfig.builder()
                         .groupId(groupId)
-                        .autoCreateGroup(SerializationFormat.Avro, 
+                        .createGroup(SerializationFormat.Avro, 
 						    Compatibility.backward(), true)
                         .registryConfig(config)
                         .build();
@@ -150,12 +150,12 @@ Similar to add group, addSchema can also be performed in two ways programmatical
         VersionInfo version = client.addSchema(group, schemaInfo);
 
 ```
--    Set autoRegisterSchema in serializer config and use it with a schema while instantiating a serializer. The schema will be auto registered 
+-    Set registerSchema in serializer config and use it with a schema while instantiating a serializer. The schema will be auto registered 
 by the serializer factory before instantiating the serializer.  
 ```
         SerializerConfig serializerConfig = SerializerConfig.builder()
                     .groupId(groupId)
-                    .autoRegisterSchema(true)
+                    .registerSchema(true)
                     .registryConfig(config)
                     .build();
 ```
@@ -303,10 +303,10 @@ In following code example, `User` and `Address` are avro generated java classes.
 ```
     SerializerConfig serializerConfig = SerializerConfig.builder()
                                             .groupId(groupId)
-                                            .autoCreateGroup(serializationFormat,
+                                            .createGroup(serializationFormat,
                                                 Compatibility.backward(),
                                                 true)
-                                            .autoRegisterSchema(true)
+                                            .registerSchema(true)
                                             .registryClient(client)
                                             .build();
 
@@ -444,7 +444,7 @@ Usage with writers and readers:
     SerializerConfig serializerConfig = SerializerConfig.builder()
              .groupId(groupId)
              .codec(myCodec)
-             .autoRegisterCodec(true)
+             .registerCodec(true)
              .registryClient(client)
              .build();
 
