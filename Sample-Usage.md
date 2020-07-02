@@ -1,5 +1,7 @@
+This document describes how Pravega Schema Registry is used with pravega application. To get an overview of proposal for schema registry, please refer to the design [proposal document](https://github.com/pravega/schema-registry/wiki/PDP-1:-Schema-Registry). 
+
 ### Sample 
-We will first look at how Pravega Schema Registry is used in pravega application. Schema Registry comes with serializers for different serialization formats like avro protobuf and json. 
+Schema Registry comes with serializers for different serialization formats like avro protobuf and json. 
 These serializers hide away all the interaction and stamping of data with schema registry generated encoding identifiers. 
 All the interaction with schema registry service is transparent to the user. They merely need to provide the schema registry URL and instantiate a serializer. 
 
@@ -133,8 +135,7 @@ Create Group can be created in two ways programmatically:
 
    SerializerConfig serializerConfig = SerializerConfig.builder()
                         .groupId(groupId)
-                        .createGroup(SerializationFormat.Avro, 
-						    Compatibility.backward(), true)
+                        .createGroup(SerializationFormat.Avro, Compatibility.backward(), true)
                         .registryConfig(config)
                         .build();
 
@@ -167,7 +168,7 @@ All three of AvroSchema, ProtobufSchema and JSONSchema can be used for both type
 ```
     // avro
     AvroSchema<User> schema = AvroSchema.of(User.class);
-    AvroSchema<GenericRecord> schema = AvroSchema.of(avroSchemaObj);
+    AvroSchema<Object> schema = AvroSchema.of(avroSchemaObj);
 
     // protobuf 
     ProtobufSchema<Protobuf.Message1> schema = ProtobufSchema.of(
@@ -195,12 +196,6 @@ Example of avro serializers and deserializers (similar set of serializers and de
      * <p>
      * Note: the returned serializer only implements {@link Serializer#serialize(Object)}.
      * It does not implement {@link Serializer#deserialize(ByteBuffer)}.
-     *
-     * @param config     Serializer Config used for instantiating a new serializer.
-     * @param schemaData Schema data that encapsulates an AvroSchema
-     * @param <T>        Type of event. It accepts either POJO or Avro generated classes and serializes them.
-     * @return A Serializer Implementation that can be used in {@link io.pravega.client.stream.EventStreamWriter} or
-     * {@link io.pravega.client.stream.TransactionalEventStreamWriter}.
      */
     public static <T> Serializer<T> avroSerializer(SerializerConfig config, AvroSchema<T> schemaData);
 
@@ -210,29 +205,19 @@ Example of avro serializers and deserializers (similar set of serializers and de
      * <p>
      * Note: the returned serializer only implements {@link Serializer#deserialize(ByteBuffer)}.
      * It does not implement {@link Serializer#serialize(Object)}.
-     *
-     * @param config     Serializer Config used for instantiating a new serializer.
-     * @param schemaData Schema data that encapsulates an AvroSchema
-     * @param <T>        Type of event. The typed event should be an avro generated class. For generic type use {@link #avroGenericDeserializer}
-     * @return A deserializer Implementation that can be used in {@link io.pravega.client.stream.EventStreamReader}.
      */
     public static <T extends IndexedRecord> Serializer<T> avroDeserializer(SerializerConfig config,
                                                                            AvroSchema<T> schemaData);
 
     /**
      * Creates a generic avro deserializer. It has the optional parameter for schema.
-     * If the schema is not supplied, the writer schema is used for deserialization into {@link GenericRecord}.
-     * <p>
+     * If the schema is not supplied, the writer schema is used for deserialization into {@link Object}. All avro record types
+     * are deserialized as {@link GenericRecord}.
      * Note: the returned serializer only implements {@link Serializer#deserialize(ByteBuffer)}.
      * It does not implement {@link Serializer#serialize(Object)}.
-     *
-     * @param config     Serializer Config used for instantiating a new serializer.
-     * @param schemaData Schema data that encapsulates an AvroSchema. It can be null to indicate that writer schema should
-     *                   be used for deserialization.
-     * @return A deserializer Implementation that can be used in {@link io.pravega.client.stream.EventStreamReader}.
      */
-    public static Serializer<GenericRecord> avroGenericDeserializer(SerializerConfig config,
-                                                                    @Nullable AvroSchema<GenericRecord> schemaData);
+    public static Serializer<Object> avroGenericDeserializer(
+                                     SerializerConfig config, @Nullable AvroSchema<Object> schemaData);
 
 ```
 Example writer:
@@ -253,7 +238,7 @@ Example reader:
 	          serializerConfig, schema);
         
     // Use writer schema to deserialize into generic record
-    Serializer<GenericRecord> genericDeserializer = SerializerFactory.
+    Serializer<Object> genericDeserializer = SerializerFactory.
 	          avroGenericDeserializer(serializerConfig, null);
 ```
 
@@ -263,11 +248,6 @@ This is typically beneficial for event sourcing and message bus or microservice 
 ``` 
     /**
      * A multiplexed Avro serializer that takes a map of schemas and validates them individually.
-     *
-     * @param config  Serializer config.
-     * @param schemas map of avro schemas.
-     * @param <T>     Base Type of schemas.
-     * @return a Serializer which can serialize events of different types for which schemas are supplied.
      */
     public static <T extends IndexedRecord> Serializer<T> avroMultiTypeSerializer(SerializerConfig config,
                                                                                   Map<Class<? extends T>, AvroSchema<T>> schemas);
@@ -275,11 +255,6 @@ This is typically beneficial for event sourcing and message bus or microservice 
     /**
      * A multiplexed Avro Deserializer that takes a map of schemas and deserializes events into those events depending
      * on the object type information in {@link EncodingInfo}.
-     *
-     * @param config  Serializer config.
-     * @param schemas map of avro schemas.
-     * @param <T>     Base type of schemas.
-     * @return a Deserializer which can deserialize events of different types in the stream into typed objects.
      */
     public static <T extends SpecificRecordBase> Serializer<T> avroMultiTypeDeserializer(
             SerializerConfig config, Map<Class<? extends T>, AvroSchema<T>> schemas);
@@ -287,14 +262,8 @@ This is typically beneficial for event sourcing and message bus or microservice 
     /**
      * A multiplexed Avro Deserializer that takes a map of schemas and deserializes events into those events depending
      * on the object type information in {@link EncodingInfo}.
-     *
-     * @param config  Serializer config.
-     * @param schemas map of avro schemas.
-     * @param <T>     Base type of schemas.
-     * @return a Deserializer which can deserialize events of different types in the stream into typed objects or a generic
-     * object
      */
-    public static <T extends SpecificRecordBase> Serializer<Either<T, GenericRecord>> avroTypedOrGenericDeserializer(
+    public static <T extends SpecificRecordBase> Serializer<Either<T, Object>> avroTypedOrGenericDeserializer(
             SerializerConfig config, Map<Class<? extends T>, AvroSchema<T>> schemas);
 ```
 
@@ -343,24 +312,12 @@ Users can also supply their custom serializers and deserializers which the seria
     /**
      * A serializer that uses user supplied implementation of {@link PravegaSerializer} for serializing the objects.
      * It also takes user supplied schema and registers/validates it against the registry.
-     *
-     * @param config     Serializer config.
-     * @param schema     Schema for the object to serialize
-     * @param serializer user supplied serializer
-     * @param <T>        Type of object to serialize
-     * @return Serializer that uses user supplied serialization function for serializing events.
      */
     public static <T> Serializer<T> customSerializer(SerializerConfig config, SchemaContainer<T> schema, PravegaSerializer<T> serializer);
 
     /**
      * A deserializer that uses user supplied implementation of {@link PravegaDeserializer} for deserializing the data into
      * typed java objects.
-     *
-     * @param config       Serializer config.
-     * @param schema       optional Schema for the object to deserialize
-     * @param deserializer user supplied deserializer
-     * @param <T>          Type of object to deserialize
-     * @return Deserializer that uses user supplied deserialization function for deserializing payload into typed events.
      */
     public static <T> Serializer<T> customDeserializer(SerializerConfig config, @Nullable SchemaContainer<T> schema,
                                                        PravegaDeserializer<T> deserializer);
@@ -368,6 +325,7 @@ Users can also supply their custom serializers and deserializers which the seria
 
 The user supplied serializer and deserializer can be used with above factory methods for custom serialization formats. The user will supply their custom schema bytes wrapped under the schemaInfo object. The registry will register the schema for the group without attempting to parse the schema. 
 Note: for custom schema formats and custom serializers registry merely serves the schemas to the deserializers. 
+Example:
 ```
     SchemaInfo schemaInfo = new SchemaInfo("User", serializationFormat, myPojoSchemaBytes, Collections.emptyMap());
     MySerializer mySerializer = new MySerializer();
@@ -387,24 +345,100 @@ Note: for custom schema formats and custom serializers registry merely serves th
 ### Multiple format support within same pravega stream
 There are some additional deserializers that are provided by SerializerFactory. These include multiFormatDeserializer, which can read the encoding information in the payload and based on the serialization format (one of avro protobuf and json) it deserializes the event into the serialization system specific generic java object. 
 There is another flavour which converts the deserialized object into a json string, whereby allowing reader applications to work with jsons while writers could write data into any of avro, protobuf or json. 
+
 ```
-    // region multi format deserializer
     /**
-     * A deserializer that can read data where each event could be written with different serialization formats.
-     *
-     * @param config serializer config
-     * @return a deserializer that can deserialize protobuf, json or avro events into java objects.
+     * A deserializer that can read data where each event could be written with either of avro, protobuf or json 
+     * serialization formats.
+     * An event serialized with avro is deserialized into {@link Object}. If its record type, it is {@link GenericRecord}.
+     * An event serialized with protobuf is deserialized into {@link DynamicMessage}.
+     * An event serialized with json is deserialized into {@link java.util.LinkedHashMap}.
      */
-    public static Serializer<Object> multiFormatGenericDeserializer(SerializerConfig config);
+    public static Serializer<Object> genericDeserializer(SerializerConfig config);
 
     /**
-     * A deserializer that can read data where each event could be written with different serialization formats and 
-     * deserializes and converts them to a json string.
-     *
-     * @param config serializer config
-     * @return a deserializer that can deserialize protobuf, json or avro events into java objects.
+     * This is a convenience serializer shortcut that calls {@link #deserializeAsT} with a transform to 
+     * convert the object to JSON string.
      */
-    public static Serializer<String> deserializerAsJsonString(SerializerConfig config);
+    public static Serializer<String> deserializeAsJsonString(SerializerConfig config);
+
+    /**
+     * A deserializer that can read data where each event could be written with different serialization formats. 
+     * Formats supported are protobuf, avro and json. 
+     * An event serialized with avro is deserialized into {@link Object}. If its record type, it is {@link GenericRecord}.
+     * An event serialized with protobuf is deserialized into {@link DynamicMessage}.
+     * An event serialized with json is deserialized into {@link java.util.LinkedHashMap}.
+     *
+     * This also takes a transform function which is applied on the deserialized object and should transform the object 
+     * into the type T.  
+     */
+    public static <T> Serializer<T> deserializeAsT(SerializerConfig config,
+                                                   BiFunction<SerializationFormat, Object, T> transform);
+```
+
+Example: Stream could have data written using avro, protobuf or json. The deserializer hides the details and gives the deserialized
+object back. 
+```
+        // 1. read as a deserialized object 
+        Serializer<Object> deserializer = SerializerFactory.genericDeserializer(serializerConfig);
+        EventStreamReader<Object> reader = clientFactory.createReader("r1", rg, deserializer, ReaderConfig.builder().build());
+        EventRead<Object> event = reader.readNextEvent(1000);
+
+        // 2. read as a json string
+        Serializer<String> deserializer = SerializerFactory.deserializeAsJsonString(serializerConfig);
+        EventStreamReader<String> reader = clientFactory.createReader("r1", rg, deserializer, ReaderConfig.builder().build());
+        EventRead<String> event = reader.readNextEvent(1000);
+
+        // 3. deserialize and transform it to an object of type T. 
+        Serializer<T> deserializer = SerializerFactory.deserializeAsT(serializerConfig, (x, y) -> myTransformFunction(x, y));
+        EventStreamReader<T> reader = clientFactory.createReader("r1", rg, deserializer, ReaderConfig.builder().build());
+        EventRead<T> event = reader.readNextEvent(1000);
+```
+
+#### Multi format automatically consume and produce data
+There are two special serializers and deserializers meant to load data from one stream into another. These are namely `serializerWithSchema` and `deserializerWithSchema`. Deserializer with schema returns the object with the schema as it reads from a stream. This same data can be passed to the SerializerWithSchema and it would serialize the data with the given schema and the original format of the data. 
+
+```
+    /**
+     * A multi format serializer that takes objects with schemas for the three supported formats - avro, protobuf and json.
+     * It then serializes the object using the format specific serializer. The events are supplied using an encapsulating 
+     * object called WithSchema which has both the event and the schema. 
+     * It only serializes the events while ensuring that the corresponding schema was registered with the service. 
+     * If {@link SerializerConfig#registerSchema} is set to true, it registers the schema before using it. 
+     * This serializer contacts schema registry once for every new schema that it encounters, and it fetches the 
+     * encoding id for the schema and codec pair. 
+     */
+    public static Serializer<WithSchema<Object>> serializerWithSchema(SerializerConfig config);
+
+    /**
+     * A deserializer that can deserialize data where each event could be written with either of avro, protobuf or json 
+     * serialization formats. It deserializes them into format specific generic objects. 
+     * An event serialized with avro is deserialized into {@link GenericRecord}.
+     * An event serialized with protobuf is deserialized into {@link DynamicMessage}.
+     * An event serialized with json is deserialized into {@link java.util.LinkedHashMap}.
+     */
+    public static Serializer<WithSchema<Object>> deserializerWithSchema(SerializerConfig config);
+```
+
+Example:
+```
+        // read from input stream
+        Serializer<WithSchema<Object>> deserializer = SerializerFactory.deserializerWithSchema(serializerConfig);
+        EventStreamReader<WithSchema<Object>> reader = clientFactory.createReader("r1", rg, deserializer, ReaderConfig.builder().build());
+        EventRead<WithSchema<Object>> event = reader.readNextEvent(1000);
+        Object = event.getEvent().getObject();
+        if (event.getEvent().hasAvroSchema()) {
+             Schema avroSchema = event.getEvent().getAvroSchema();
+        } 
+
+// process the event, apply businesslogic. 
+....
+
+        // writing the event into destination stream
+        Serializer<WithSchema<Object>> genericSerializer = SerializerFactory.serializerWithSchema(serializerConfig);
+        EventStreamWriter<WithSchema<Object>> genericWriter = clientFactory
+                .createEventWriter(outstream, genericSerializer, EventWriterConfig.builder().build());
+        genericWriter.writeEvent(event.getEvent());
 ```
 
 ### Codecs
