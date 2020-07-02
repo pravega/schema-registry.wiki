@@ -10,17 +10,25 @@ In the absence of schema management support from streaming storage layer, applic
 
 With schema management supported by storage layer, all applications relying on the streaming storage can benefit from it. A common schema management can additionally enforce schema evolution strategies and prevent events with incompatible schemas to be written by the upstream applications, consequently simplifying the application development for stream processing and allowing for reduced coordination across teams.
 
-## Schema Management and Application Use Cases:
-Let us take time to formally define a few concepts that will be meaningful while talking about schema management. 
-Schema: declaration of the structure of the data in a formal language. 
+## Schema Serving and Management:
+The goal is to build a serving and management layer for schemas for data in pravega streams. Making schema for the data written into the stream has advantages for many applications, particularly generic applications like SQL/BI applications. Such applications can benefit from the knowledge of structure of data in the stream so that they can process and make sense of it without being implicitly coded with the structure. Schema registry also serves the function of a centralized schema management layer that allows evolution of schema in conformance with desired compatibility strategy. This facilitates greater decoupling of different teams working against the data in the stream while ensuring that downstream applications do not break because of incompatible data could be ingested into the stream.
 
-Schema Evolution: Schema evolution is simply changing the schema used in a stream. Serialization systems that support schema evolution allow using different schemas during writes and reads. 
+### Terminology
+Schema: Declaration of the structure of the data in a formal language
 
-Compatibility: Two schemas are said to be compatible if data written using one schema can be read using another schema. 
-Schema Version: As schemas are evolved for a message type it is captured as a chronological history of schemas. Each schema is uniquely identified by a monotonically increasing version number. 
-Backward Compatibility: For two schemas S1 and S2 where S1 had lower version than S2, S1 is backward compatible with S2 if data written using S1 can be read using S2.
+Schema Evolution: Schema evolution is simply changing the schema used in a stream. Serialization systems that support schema evolution allow using different schemas during writes and reads.
+
+Compatibility: Two schemas are said to be compatible if data written using one schema can be read using another schema.
+
+Schema Version: As schemas are evolved for a message type it is captured as a chronological history of schemas. Each schema is uniquely identified by a monotonically increasing version number.
+
+Backward Compatibility: For two schemas S1 and S2 where S1 had lower version than S2, S2 is backward compatible with S1 if data written using S1 can be read using S2.
+
 Forward Compatibility: For two schemas S1 and S2 where S1 had lower version than S2, S1 is forward compatible with S2 if data written using S2 can be read using S1.
 
+Schema Version: Compatible schemas when included as part of an evolution group are considered different versions of the schema.
+
+#### Understanding versioning
 Serialization systems that allow schema evolution do not inherently attach a version to the schema. A version is logical property we apply to a schema when it is part of an ordered group of schemas describing an entity in its evolution. 
 
 Compatibility by definition is ability to read data using a different schema than the one that was used to write it. The direction of compatibility is applicable in the context of an order of evolution. There is no universal compatibility rules for all serialization formats. For example, the rules for compatibility for avro will be different from rules for compatibility for protobuf. However, compatibility and evolution are generic concepts that are applicable to all serialization systems that require a schema and support schema evolution. 
@@ -28,12 +36,14 @@ Compatibility by definition is ability to read data using a different schema tha
 Our objective is to build a schema management and serving layer that does not tie itself to any single serialization system. Any subsequent discussion about these concepts should be taken with that view. 
 
 ### Schema Management using a central service
-For schema management we propose to build a centralized registry service, called schema registry service, that is single source of truth about schemas of data stored in a pravega stream. It will group schemas for the data in a stream, and apply an order and enforce compatibility checks as schemas are evolved. 
+For schema management we propose to build a centralized registry service, called schema registry service, that is single source of truth about schemas of data stored in a pravega stream. It will group schemas for the data in a stream in the order in which they were added and enforce compatibility checks as schemas are evolved. 
 
 The service will provide logical groups where different schemas for data in a stream will be stored. The schema group logically maps to a pravega stream but its usage is not limited to only pravega streams. A group is a name under which schemas are stored. The registry service maintains a versioned history of schemas for a group and assigns unique version numbers to these schemas. It will assign versions to each schema in the group to uniquely identify the schema and its order in the group. The registry service will provide an interface, a REST endpoint, for storing and retrieving schemas for each group.
 
 Schema evolution for the group will will be subjected to compatibility checks based on chosen strategy. 
 The strategy could be any of forward compatibility, backward compatibility, both or none. The service would accept only those schemas in a group that comply with the chosen compatibility strategy. The accepted schemas will become part of a versioned history and will be assigned unique reference identifiers called schema versions. 
+
+It is important to note that service can only perform compatibility checks for schemas that it can parse. So in v1, we intend to support avro, protobuf and json out of the box and start with compatibility checks for avro and later extend it to protobuf and json. But the service is not limited to storing schemas for just these three formats. 
 
 So far, we have described a way to store, evolve and access schemas. These can be accessed by anyone interested in knowing the structure of data in the group. Since the data in a stream can evolve, there could be different events written with different schemas or structures. Applications could benefit if there was a way to tag the data written into a stream with the schema with which it was written. 
 
@@ -95,7 +105,7 @@ The registry service will offer multiple types of compatibility like backward, f
 
 It is important to call out that these compatibility settings are not serialization format specific. Hence, schema registry is designed to be generic and extendible and be able to support multiple serialization systems. 
 
-Typically, users would prefer a serialization system that supports describing the structure of data in a formal language and allows them to evolve the schema. The popular choices are Avro, Protobuf, Thrift. The new schema registry will aim to provide compatibility validation for popular serialization formats, while at the same time, it will be designed to be plugged with custom schema validation code for any custom serialization system too.
+Typically, users would prefer a serialization system that supports describing the structure of data in a formal language and allows them to evolve the schema. The popular choices are Avro, Protobuf, Thrift. The new schema registry will aim to provide compatibility validation for popular serialization formats, while at the same time, it will be designed to be plugged with custom schema compatibility checker code for any custom serialization system too.
 
 
 #### Design Goals:
@@ -136,10 +146,10 @@ So it entails that pravega applications could use pravega in any of the three mo
 
 Pravega reader and writer clients require users to supply an implementation of Serializer interface. We provide applications a suite of schema registry aware serializers. These serializers are responsible for all interactions with schema registry service.
 
-This approach makes all interaction with schema registry. We will provide implementation for popular serialization formats like avro protobuf etc. It will also provide a pluggablility for support users can provide implementation for custom formats. 
+This approach makes all interaction with schema registry transparent to the user. We will provide implementation for popular serialization formats like avro protobuf and json. It will also provide a plugablility for support users can provide implementation for custom formats. 
 
 We will next describe the interaction between schema registry client and service for the use case `3`. 
-During writer/reader instantiation, PravegaSerializers will automatically contact schema registry with the supplied schema and schema registry with either register the initial schema or evolve the schema if it does not exist.
+During writer/reader instantiation, PravegaSerializers will automatically contact schema registry with the supplied schema and schema registry with validate the schema and return the schema identifiers for the application to use.
 
 If the supplied schema already exists in the registry, then the schema registry performs compatibility validation with the latest schema before accepting or rejecting the schema.
 
@@ -151,7 +161,7 @@ Events written using a writer with schema will include schema version with seria
 
 We have created a whole suite of Pravega Serializer for different serialization formats which will transparently interact with the registry service and encode headers describing encoding of the data that follows it. Pravega Deserializers will also maintain a cache of retrieved schemas with their encoding information. Typically writers will only contact the registry service once, during the initialization of the serializer to get the unique encoding identifier. And readers will communicate with schema registry once for each new encoding id that they encounter. Once they retrieve the information corresponding to the encoding id, they will cache it and reuse it from the cache. 
 
-We will use following structure for encoding schema id with each serialized event. It will take up additional bytes per event. First byte will be the magic byte that describes the encoding format. Subsequent bytes will be used to encode the encoding id. 
+We will use following structure for encoding schema id with each serialized event. It will take 5 additional bytes per event. First byte will be the magic byte that describes the encoding format. Subsequent bytes will be used to encode the encoding id. 
 
 ```
 |       1 byte        |     2-4 byte     | <serialized event's length>  |
@@ -178,11 +188,11 @@ Writer and reader instantiation:
                 ReaderConfig.builder().build());
 ```
 
-Schema Registry will support multiple types of serialization systems. The schema is encoded as bytes and sent to registry service for persistence. For known schema formats, the registry will parse the schema and apply schema validation rules. For custom schema type, the user needs to provide the schema in binary form. The custom schema format is not parsed and interpreted by schema registry or its client.
+Schema Registry will support multiple types of serialization systems. The schema is encoded as bytes and sent to registry service for persistence. For known schema formats, the registry will parse the schema and apply schema compatibility rules. For custom schema type, the user needs to provide the schema in binary form. The custom schema format is not parsed and interpreted by schema registry or its client.
 
 ## Concepts:
 #### Group
-A group refers to the name under which the schemas are registered with the service. A group is identified by a unique group id. A group is the abstraction under which schemas are registered and evolved and is the chief primitive exposed by the registry service. A pravega stream maps to a group and its corresponding group name is derived from the stream's fully qualified name. The information stored by the service for a group includes group metadata like SchemaType, Compatibility policy. Codecs and Schemas are registered under the group and schema registry service applies compatibility policy for all schemas registered in a group.
+A group refers to the name under which the schemas are registered with the service. A group is identified by a unique group id. A group is the abstraction under which schemas are registered and evolved and is the chief primitive exposed by the registry service. A pravega stream would make use of a schema registry group for managing its schemas. Conceptually same group can be used by multiple streams too. Also, note that since schema registry and pravega, are decoupled, the linking of schema registry group to pravega streams is application's colloquial knowledge. Typically as a convention applications can decide on a convention for naming their groups which is identical to corresponding pravega stream. The information stored by the service for a group includes group metadata like serialization format, Compatibility policy. Codecs and Schemas are registered under the group and schema registry service applies compatibility policy for all schemas registered in a group.
 
 #### Schemas
 Schemas are encapsulated under an object called SchemaInfo will capture all metadata for the schema. SchemaInfo will have a name for the schema, a schema type and schema data in binary form. It will also include a key/value properties map which will hold user defined keys and values and can be used for tagging the schema. 
@@ -197,8 +207,8 @@ Encoding of data in streams can include more than just schemas. Schema registry 
 A codec type and schema version combination uniquely identifies encoding for the data. This is encapsulated under an object called EncodingInfo. Schema registry generates unique identifiers for each such pair of registered schemas and codecs. EncodingId is a 32 bit number. After a schema is registered, whenever its version is requested with a codec type, the encoding id that uniquely identifies that pair is returned. Pravega applications that use schema registry aware serializers  
 
 #### Support for multiple types of schemas within the same group:
-Streams are also used in scenarios where multiple types of objects could be written into the same stream. These typically include usage scenarios like event sourcing, message bus etc. The Schema registry service has first class support coexistence of multiple types of events within a group. Schemas for each of these different object types will be evolved independent of other schemas under the group. To support this, there is a group property for a group called `allowMultipleSchemas`. If this flag is set to true, schema registry service will compare any new schema with all existing schemas that share the same schema name. 
-If `allowMultipleSchemas` is set to false (default) schemas are compared with all other schemas in the group and only schemas with the same name are allowed. 
+Streams are also used in scenarios where multiple types of objects could be written into the same stream. These typically include usage scenarios like event sourcing, message bus etc. The Schema registry service has first class support coexistence of multiple types of events within a group. Schemas for each of these different object types will be evolved independent of other schemas under the group. To support this, there is a group property for a group called `allowMultipleTypes`. If this flag is set to true, schema registry service will compare any new schema with all existing schemas that share the same schema name. 
+If `allowMultipleTypes` is set to false (default) schemas are compared with all other schemas in the group and only schemas with the same name are allowed. 
 
 #### Compatibility:
 As part of schema management, the registry service supports validating schemas for compatibility. 
@@ -218,7 +228,7 @@ Broadly they are :
 10. FULL_TRANSITIVE: Validate against all previous schemas for both forward and backward compatibility.
 11. DENY_ALL: Disallow any schema evolution/modification.
 
-Compatibility policy is encapsulated under a more generalized construct of `SchemaValidationRules`. Currently the only rule supported is Compatibility, but by encapsulating it under Rules object allows us to include additional types of rules in future. 
+Compatibility policy is encapsulated under a more generalized construct of `Compatibility`. Currently the only rule supported is Compatibility, but by encapsulating it under Rules object allows us to include additional types of rules in future. 
 
 #### How to choose compatibility policy:
 The choice of compatibility policy is dependent on the scenario in which a stream is used. 
@@ -242,212 +252,325 @@ Following are the logical APIs exposed by the schema registry.
 interface SchemaRegistry {
     /**
      * Adds a new group. A group refers to the name under which the schemas are registered. A group is identified by a 
-     * unique name and has an associated set of group metadata {@link GroupProperties} and a list of codecs and a 
+     * unique id and has an associated set of group metadata {@link GroupProperties} and a list of codec types and a 
      * versioned history of schemas that were registered under the group. 
+     * Add group is idempotent. If the group by the same id already exists the api will return false. 
      * 
      * @param groupId Id for the group that uniquely identifies the group. 
-     * @param schemaType Serialization format used to encode data in the group. 
-     * @param validationRules Schema validation policy to apply for the group. 
-     * @param allowMultipleSchemas flag that tells whether multiple schemas representing distinct object types can be 
-     *                             registered with the group. Schema names identify objects of same type. 
-     *                             Schema compatibility checks are always performed for schemas that share same {@link SchemaInfo#name}. 
-     * @param properties          Map of properties. Example properties could include flag to indicate whether client should
-     *                            encode registry service generated encoding id with payload. 
+     * @param groupProperties groupProperties Group properties for the group. These include serialization format, compatibility policy, 
+     *                        and flag to declare whether multiple schemas representing distinct object types can be 
+     *                        registered with the group. Type identify objects of same type. Schema compatibility checks 
+     *                        are always performed for schemas that share same {@link SchemaInfo#type}.
+     *                        Additionally, a user defined map of properties can be supplied.
      * @return True indicates if the group was added successfully, false if it exists. 
+     * @throws BadArgumentException if the group properties is rejected by service.
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    boolean addGroup(String groupId, SchemaType schemaType, SchemaValidationRules validationRules,
-                     boolean allowMultipleSchemas, Map<String, String> properties);
+    boolean addGroup(String groupId, GroupProperties groupProperties) throws BadArgumentException, UnauthorizedException;
     
     /**
-     * Remove group. 
+     * Removes a group identified by the groupId. This will remove all the codec types and schemas registered under the group.
+     * Remove group is idempotent. 
      * 
      * @param groupId Id for the group that uniquely identifies the group. 
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    void removeGroup(String groupId);
+    void removeGroup(String groupId) throws UnauthorizedException;
 
     /**
-     * List all groups. 
-     * 
+     * List all groups that the user is authorized on. This returns an iterator where each element is a pair of group 
+     * name and group properties. 
+     * The list group is a non atomic call. The implementation is not necessarily consistent as it uses paginated 
+     * iteration using Continuation Token. This could mean that as the list is being iterated over, the state on the server 
+     * may be updated (some groups added or removed). For example, if a group that has been iterated over is deleted
+     * and recereated, the iterator may deliver a group with identical name twice. Similarly, If a group that has not yet been
+     * iterated over is deleted, the client may or may not see the group as it is iterating over the response depending on
+     * whether the client had received the deleted group from service before it was deleted or not. 
+     * This iterator can be used to iterate over each element until all elements are exhausted and gives a weak guarantee 
+     * that all groups added before the iterator {@link Iterator#hasNext()} = false can be iterated over.
      * @return map of names of groups with corresponding group properties for all groups. 
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    Map<String, GroupProperties> listGroups();
-    
+    Iterator<Map.Entry<String, GroupProperties>> listGroups() throws UnauthorizedException;
+        
     /**
-     * Get group properties for the group. 
-     * {@link GroupProperties#schemaType} which identifies the serialization format and schema type used to describe the schema.
-     * {@link GroupProperties#schemaValidationRules} sets the schema validation policy that needs to be enforced for evolving schemas.
-     * {@link GroupProperties#allowMultipleSchemas} that specifies if multiple schemas are allowed to be registered in the group. 
-     * Schemas are validated against existing schema versions that have the same {@link SchemaInfo#name}. 
+     * Get group properties for the group identified by the group id. 
+     * 
+     * {@link GroupProperties#serializationFormat} which identifies the serialization format is used to describe the schema.
+     * {@link GroupProperties#compatibility} sets the schema compatibility policy that needs to be enforced for evolving schemas.
+     * {@link GroupProperties#allowMultipleTypes} that specifies if multiple schemas are allowed to be registered in the group. 
+     * Schemas are validated against existing schema versions that have the same {@link SchemaInfo#type}. 
      * {@link GroupProperties#properties} describes generic properties for a group.
      * 
      * @param groupId Id for the group.
-     * @return Group properties which includes property like Schema Type and compatibility policy. 
+     * @return Group properties which includes property like Serialization format and compatibility policy. 
+     * @throws ResourceNotFoundException if group is not found.
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    GroupProperties getGroupProperties(String groupId);
+    GroupProperties getGroupProperties(String groupId) throws ResourceNotFoundException, UnauthorizedException;
 
     /**
-     * Update group's schema validation policy. 
+     * Update group's schema compatibility policy. If previous compatibility policy are not supplied, then the update to the policy will be
+     * performed unconditionally. However, if previous compatibility policy are supplied, then the update will be performed if and only if
+     * existing {@link GroupProperties#compatibility} match previous compatibility policy. 
      * 
      * @param groupId Id for the group. 
-     * @param validationRules New compatibility setting for the group.
+     * @param compatibility New Compatibility for the group.
+     * @param previous Previous compatibility.
+     * @return true if the update was accepted by the service, false if it was rejected because of precondition failure.
+     * Precondition failure can occur if previous compatibility policy were specified and they do not match the policy set on the group. 
+     * @throws ResourceNotFoundException if group is not found.
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    void updateSchemaValidationRules(String groupId, SchemaValidationRules validationRules);
-    
+    boolean updateCompatibility(String groupId, Compatibility compatibility, @Nullable Compatibility previous)
+        throws ResourceNotFoundException, UnauthorizedException;
+
     /**
-     * Gets list of latest schemas for each object types registered under the group. Objects are identified by {@link SchemaInfo#name}.
-     * 
+     * Gets list of latest schemas for each object types registered under the group. Objects are identified by {@link SchemaInfo#type}.
+     * Schema registry provides consistency guarantees. So all schemas added before this call will be returned by this call.
+     * However, the service side implementation is not guaranteed to be atomic.
+     * So if schemas are being added concurrently, the schemas returned by this api may or may not include those. 
+     *
      * @param groupId Id for the group. 
-     * @return List of different objects within the group.   
+     * @return Unordered list of different objects within the group.    
+     * @throws ResourceNotFoundException if group is not found.
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    List<SchemaWithVersion> getSchemas(String groupId);
+    List<SchemaWithVersion> getSchemas(String groupId) throws ResourceNotFoundException, UnauthorizedException;
 
     /**
      * Registers schema to the group. Schemas are validated against existing schemas in the group that share the same 
-     * {@link SchemaInfo#name}.
-     * If group is configured with {@link GroupProperties#allowMultipleSchemas} then multiple schemas with distinct
-     * schema names could be registered. 
+     * {@link SchemaInfo#type}.
+     * If group is configured with {@link GroupProperties#allowMultipleTypes} then multiple schemas with distinct
+     * type {@link SchemaInfo#type} could be registered. 
+     * All schemas with same type are assigned monotonically increasing version numbers. 
+     * Implementation of this method is expected to be idempotent. The behaviour of Add Schema API on the schema registry
+     * service is idempotent. The service assigns and returns a new version info object to identify the given schema. 
+     * If a schema was already registered, the existing version info is returned by the service.  
      * 
      * @param groupId Id for the group. 
-     * @param schema Schema to add. 
-     *              
-     * @return versionInfo which uniquely identifies where the schema is added in the group.   
+     * @param schemaInfo Schema to add. 
+     * @return versionInfo which uniquely identifies where the schema is added in the group. If schema is already registered,
+     * then the existing version info is returned. 
+     * @throws SchemaValidationFailedException if the schema is deemed invalid by applying compatibility which may 
+     * include comparing schema with existing schemas for compatibility in the desired direction. 
+     * @throws SerializationMismatchException if serialization format does not match the group's configured serialization format.
+     * @throws MalformedSchemaException for known serialization formats, if the service is unable to parse the schema binary or 
+     * for avro and protobuf if the {@link SchemaInfo#type} does not match the name of record/message in the binary.
+     * @throws ResourceNotFoundException if group is not found.
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    VersionInfo addSchema(String groupId, SchemaInfo schema);
+    VersionInfo addSchema(String groupId, SchemaInfo schemaInfo) throws SchemaValidationFailedException, SerializationMismatchException, 
+            MalformedSchemaException, ResourceNotFoundException, UnauthorizedException;
 
     /**
-     * Api to delete schema corresponding to the version. Users should be very careful while using this API and it is 
-     * advised to not be used in production, esp if the schema has already been used to write the data.  
+     * Deletes the schema associated to the given version. Users should be very careful while using this API in production, 
+     * esp if the schema has already been used to write the data. 
+     * An implementation of the delete call is expected to be idempotent. The behaviour of delete schema API invocation 
+     * with the schema registry service is idempotent. 
+     * The service performs a soft delete of the schema. So getSchemaVersion with the version info will still return the schema.
+     * However, the schema will not participate in any compatibility checks once deleted.
+     * It will not be included in listing schema versions for the group using APIs like {@link SchemaRegistryClient#getSchemaVersions}
+     * or {@link SchemaRegistryClient#getGroupHistory} or {@link SchemaRegistryClient#getSchemas} or 
+     * {@link SchemaRegistryClient#getLatestSchemaVersion}
+     * If add schema is called again using this deleted schema will result in a new version being assigned to it upon registration. 
      * 
      * @param groupId Id for the group. 
-     * @param version Version which uniquely identifies schema within a group. 
+     * @param versionInfo Version which uniquely identifies schema within a group. 
+     * @throws ResourceNotFoundException if group is not found. 
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    void deleteSchemaVersion(String groupId, VersionInfo version);
-
+    void deleteSchemaVersion(String groupId, VersionInfo versionInfo) throws ResourceNotFoundException, UnauthorizedException;
+    
     /**
      * Gets schema corresponding to the version. 
      * 
      * @param groupId Id for the group. 
-     * @param version Version which uniquely identifies schema within a group. 
-     * @return Schema info corresponding to the version info. 
+     * @param versionInfo Version which uniquely identifies schema within a group. 
+     * @return Schema info corresponding to the version info.
+     * @throws ResourceNotFoundException if group or version is not found. 
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    SchemaInfo getSchemaForVersion(String groupId, VersionInfo version);
-
+    SchemaInfo getSchemaForVersion(String groupId, VersionInfo versionInfo) throws ResourceNotFoundException, UnauthorizedException;
+    
     /**
-     * Gets encoding info against the requested encoding Id. 
-     * Encoding Info uniquely identifies a combination of a schemaInfo and codecType. 
+     * Gets encoding info against the requested encoding Id. The purpose of encoding info is to uniquely identify the encoding
+     * used on the data at rest. The encoding covers two parts - 
+     * 1. Schema that defines the structure of the data and is used for serialization. A specific schema version registered with
+     * registry service is uniquely identified by the corresponding VersionInfo object. 
+     * 2. CodecType that is used to encode the serialized data. This would typically be some compression. The codecType 
+     * and schema should both be registered with the service and service will generate a unique identifier for each such 
+     * pair. 
+     * Encoding Info uniquely identifies a combination of a versionInfo and codecType.
+     * EncodingInfo also includes the {@link SchemaInfo} identified by the {@link VersionInfo}.
      * 
      * @param groupId Id for the group. 
      * @param encodingId Encoding id that uniquely identifies a schema within a group. 
      * @return Encoding info corresponding to the encoding id. 
+     * @throws ResourceNotFoundException if group or encoding id is not found. 
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    EncodingInfo getEncodingInfo(String groupId, EncodingId encodingId);
+    EncodingInfo getEncodingInfo(String groupId, EncodingId encodingId) throws ResourceNotFoundException, UnauthorizedException;
 
     /**
      * Gets an encoding id that uniquely identifies a combination of Schema version and codec type. 
+     * This encoding id is a 4 byte integer and it can be used to tag the data which is serialized and encoded using the
+     * schema version and codecType identified by this encoding id. 
+     * The implementation of this method is expected to be idempotent. The corresponding GetEncodingId API on schema registry
+     * service is idempotent and will generate a new encoding id for each unique version and codecType pair only once. 
+     * Subsequent requests to get the encoding id for the codecType and version will return the previously generated id. 
+     * If the schema identified by the version is deleted using {@link SchemaRegistryClient#deleteSchemaVersion} api, 
+     * then if the encoding id was already generated for the pair of schema version and codec, then it will be returned. 
+     * However, if no encoding id for the versioninfo and codec pair was generated and the schema version was deleted, 
+     * then any call to getEncodingId using the deleted versionInfo will throw ResourceNotFoundException. 
      * 
      * @param groupId Id for the group. 
-     * @param version version of schema 
+     * @param versionInfo version of schema 
      * @param codecType codec type
      * @return Encoding id for the pair of version and codec type.
+     * @throws CodecTypeNotRegisteredException if codectype is not registered with the group. Use {@link SchemaRegistryClient#addCodecType} 
+     * @throws ResourceNotFoundException if group or version info is not found. 
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    EncodingId getEncodingId(String groupId, VersionInfo version, CodecType codecType);
+    EncodingId getEncodingId(String groupId, VersionInfo versionInfo, String codecType) 
+            throws CodecTypeNotRegisteredException, ResourceNotFoundException, UnauthorizedException;
 
     /**
-     * Gets latest schema and version for the group (or schemaName, if specified). 
-     * To get latest schema version for a specific schema identified by {@link SchemaInfo#name}, provide the schema name optionally. 
-     * Otherwise if the group is configured to allow multiple schemas {@link GroupProperties#allowMultipleSchemas}, then 
-     * and schema name is not specified, the last schema added to the group will be returned. 
+     * Gets latest schema and version for the group (or type, if specified). 
+     * To get latest schema version for a specific type identified by {@link SchemaInfo#type}, provide the type. 
+     * Otherwise if the group is configured to allow multiple schemas {@link GroupProperties#allowMultipleTypes}, then 
+     * and type is not specified, then last schema added to the group across all types will be returned. 
      * 
      * @param groupId Id for the group. 
-     * @param schemaName Name of schemaName. 
+     * @param serializationFormat Type of object identified by {@link SchemaInfo#type}. 
      *                 
-     * @return Schema with version for the last schema that was added to the group (or schemaName).
+     * @return Schema with version for the last schema that was added to the group (or type).
+     * @throws ResourceNotFoundException if group is not found. 
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    SchemaWithVersion getLatestSchemaVersion(String groupId, @Nullable String schemaName);
+    SchemaWithVersion getLatestSchemaVersion(String groupId, @Nullable String serializationFormat)
+        throws ResourceNotFoundException, UnauthorizedException;
 
     /**
      * Gets version corresponding to the schema.  
-     * Version is uniquely identified by {@link SchemaInfo#schemaData}. 
+     * For each schema type {@link SchemaInfo#type} and {@link SchemaInfo#serializationFormat} a versionInfo object uniquely 
+     * identifies each distinct {@link SchemaInfo#schemaData}. 
      *
      * @param groupId Id for the group. 
-     * @param schema SchemaInfo that captures schema name and schema data. 
+     * @param schemaInfo SchemaInfo that describes format and structure. 
      * @return VersionInfo corresponding to schema. 
+     * @throws ResourceNotFoundException if group is not found or if schema is not registered. 
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    VersionInfo getVersionForSchema(String groupId, SchemaInfo schema);
+    VersionInfo getVersionForSchema(String groupId, SchemaInfo schemaInfo) throws ResourceNotFoundException, UnauthorizedException;
 
     /**
-     * Gets all schemas with corresponding versions for the group (or schemaName, if specified). 
-     * For groups configured with {@link GroupProperties#allowMultipleSchemas}, the schemaName name needs to be supplied to 
-     * get the latest schema for the schemaName. {@link SchemaInfo#name} is used as the schemaName name. 
+     * Gets all schemas with corresponding versions for the group (or type, if specified). 
+     * For groups configured with {@link GroupProperties#allowMultipleTypes}, the type {@link SchemaInfo#type} should be 
+     * supplied to view schemas specific to a type. if type is null, all schemas in the group are returned.  
      * The order in the list matches the order in which schemas were evolved within the group. 
      * 
      * @param groupId Id for the group.
-     * @param schemaName Name of schemaName. 
-     * @return Ordered list of schemas with versions and validation rules for all schemas in the group. 
+     * @param serializationFormat type of object identified by {@link SchemaInfo#type}. 
+     * @return Ordered list of schemas with versions and compatibility policy for all schemas in the group. 
+     * @throws ResourceNotFoundException if group is not found. 
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    List<SchemaWithVersion> getSchemaVersions(String groupId, @Nullable String schemaName);
+    List<SchemaWithVersion> getSchemaVersions(String groupId, @Nullable String serializationFormat) throws ResourceNotFoundException, UnauthorizedException;
     
     /**
-     * Checks whether given schema is valid by applying validation rules against previous schemas in the group  
-     * subject to current {@link GroupProperties#schemaValidationRules} policy.
-     * This api performs exactly the same validations as {@link SchemaRegistryClient#addSchema(String, SchemaInfo)}
-     * but without registering the schema. This is primarily to be used during schema development phase to validate that 
-     * the changes to schema are in compliance with validation rules for the group.  
+     * Checks whether given schema is valid by applying compatibility policy against previous schemas in the group  
+     * subject to current {@link GroupProperties#compatibility} policy.
+     * The invocation of this method will perform exactly the same validations as {@link SchemaRegistryClient#addSchema(String, SchemaInfo)}
+     * but without registering the schema. This is primarily intended to be used during schema development phase to validate that 
+     * the changes to schema are in compliance with compatibility policy for the group.  
      * 
      * @param groupId Id for the group. 
-     * @param schema Schema to check for validity. 
-     * @return True if it satisfies validation checks, false otherwise. 
+     * @param schemaInfo Schema to check for validity. 
+     * @return A schema is valid if it passes all the {@link GroupProperties#compatibility}. The rule supported 
+     * are allow any, deny all or a combination of BackwardAndForward. If desired compatibility is satisfied by the schema then this method returns true, false otherwise. 
+     * @throws ResourceNotFoundException if group is not found. 
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    boolean validateSchema(String groupId, SchemaInfo schema);
+    boolean validateSchema(String groupId, SchemaInfo schemaInfo) throws ResourceNotFoundException, UnauthorizedException;
 
     /**
      * Checks whether given schema can be used to read by validating it for reads against one or more existing schemas in the group  
-     * subject to current {@link GroupProperties#schemaValidationRules} policy.
+     * subject to current {@link GroupProperties#compatibility} policy.
      * 
      * @param groupId Id for the group. 
-     * @param schema Schema to check to be used for reads. 
+     * @param schemaInfo Schema to check to be used for reads. 
      * @return True if it can be used to read, false otherwise. 
+     * @throws ResourceNotFoundException if group is not found. 
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    boolean canReadUsing(String groupId, SchemaInfo schema);
+    boolean canReadUsing(String groupId, SchemaInfo schemaInfo) throws ResourceNotFoundException, UnauthorizedException;
 
     /**
-     * List of codecs used for encoding in the group. 
+     * List of codec types used for encoding in the group. 
      * 
      * @param groupId Id for the group. 
-     * @return List of codecs used for encoding in the group. 
+     * @return List of codec types used for encoding in the group. 
+     * @throws ResourceNotFoundException if group is not found. 
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    List<CodecType> getCodecTypes(String groupId);
+    List<String> getCodecTypes(String groupId) throws ResourceNotFoundException, UnauthorizedException;
 
     /**
-     * Add new codec to be used in encoding in the group. 
+     * Add new codec type to be used in encoding in the group. Adding a new codectype is backward incompatible. 
+     * Make sure all readers are upgraded to use the new codec before any writers use the codec to encode the data. 
      * 
      * @param groupId Id for the group. 
      * @param codecType codec type.
+     * @throws ResourceNotFoundException if group is not found. 
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    void addCodecType(String groupId, CodecType codecType);
+    void addCodecType(String groupId, String codecType) throws ResourceNotFoundException, UnauthorizedException;
 
     /**
-     * Gets complete schema evolution history of the group with schemas, versions, rules and time for the group. 
+     * Gets complete schema evolution history of the group with schemas, versions, compatibility policy and  
+     * time when the schema was added to the group. 
      * The order in the list matches the order in which schemas were evolved within the group. 
+     * This call will get a consistent view at the time when the request is processed on the service.
+     * So all schemas that were added before this call are returned and all schemas that were deleted before this call
+     * are excluded.
+     * The execution of this API is non-atomic and if concurrent requests to add or delete schemas are invoked, it may or may not 
+     * include those schemas in the response. 
      *
      * @param groupId Id for the group.
-     * @return Ordered list of schemas with versions and validation rules for all schemas in the group. 
+     * @return Ordered list of schemas with versions and compatibility policy for all schemas in the group. 
+     * @throws ResourceNotFoundException if group is not found. 
+     * @throws UnauthorizedException if the user is unauthorized.
      */
-    List<GroupHistoryRecord> getGroupHistory(String groupId);
+    List<GroupHistoryRecord> getGroupHistory(String groupId) throws ResourceNotFoundException, UnauthorizedException;
+
+    /**
+     * Finds all groups and corresponding version info for the groups where the supplied schema has been registered.
+     * It is important to note that the same schema type could be part of multiple group, however in each group it 
+     * may have gone through a separate evolution. Invocation of this method lists all groups where the specific schema 
+     * (type, format and binary) is used along with versions that identifies this schema in those groups. 
+     * The user defined {@link SchemaInfo#properties} is not used for comparison. 
+     * 
+     * @param schemaInfo Schema info to find references for. 
+     * @return Map of group Id to versionInfo identifier for the schema in that group. 
+     * @throws ResourceNotFoundException if schema is not found. 
+     * @throws UnauthorizedException if the user is unauthorized.
+     */
+    Map<String, VersionInfo> getSchemaReferences(SchemaInfo schemaInfo) throws ResourceNotFoundException, UnauthorizedException;
 }
 ```
 ```
     class GroupProperties {
-        private final SchemaType schemaType;
-        private final SchemaValidationRules schemaValidationRules;
-        private final boolean allowMultipleSchemas;
+        private final SerializationFormat serializationFormat;
+        private final Compatibility compatibility;
+        private final boolean allowMultipleTypes;
         private final Map<String, String> properties;
     }
 	
     class EncodingInfo {
         private final SchemaInfo schemaInfo;
         private final VersionInfo versionInfo;
-        private final CompressionType compressionType;
+        private final CodecType codecType;
     }
 
     class EncodingId {
@@ -456,17 +579,18 @@ interface SchemaRegistry {
 
     class VersionInfo {
         private final int version;
-        private final String schemaName;
+        private final String type;
+        private final String schemaId;
     }
     
     class SchemaInfo {
-        private final String schemaName;
-        private final SchemaType schemaType;
+        private final String type;
+        private final SerializationFormat serializationFormat;
         private final byte[] schemaData;
         private final ImmutableMap<String, String> properties;
     }
 
-    enum SchemaType {
+    enum SerializationFormat {
         None,
         Avro,
         Protobuf,
@@ -514,31 +638,31 @@ In future we will keep adding compatibility checkers for other popular formats.
 Let us take a few examples of how compatibility for different serialization systems can be specified for a stream:
 ```
 Example 1:
-SchemaType: Avro ; Compatibility: None
+SerializationFormat: Avro ; Compatibility: None
 Registry will not allow the schema in the stream to change and all new schemas will be rejected. 
 
 Example 2:
-SchemaType: Avro ; Compatibility: Disabled
+SerializationFormat: Avro ; Compatibility: Disabled
 Registry will not enforce any compatibility check and all changes to the schemas will be accepted. 
 
 Example 3:
-SchemaType: protobuf; Compatibility: Disabled
+SerializationFormat: protobuf; Compatibility: Disabled
 Registry will not enforce any compatibility check and all changes to the schemas will be accepted. 
 
 Example 4:
-SchemaType: custom; Compatibility: None
+SerializationFormat: custom; Compatibility: None
 Registry will not allow the schema in the stream to change and all new schemas will be rejected. 
 
 Example 5:
-SchemaType: protobuf; Compatibility: Backward
+SerializationFormat: protobuf; Compatibility: Backward
 NotSupportedException  // hopefully we can support it in future
 
 Example 6:
-SchemaType: avro; Compatibility: Backward 
+SerializationFormat: avro; Compatibility: Backward 
 Check for backward compatibility with the latest schema.
 
 Example 7:
-SchemaType: avro; Compatibility: Full Transitive
+Seri: avro; Compatibility: Full Transitive
 Check for compatibility in both directions with all the previously stored schemas for this stream.
 ```
 
@@ -549,10 +673,7 @@ There is merit in building tooling that integrate with registry running in produ
 
 ## Multiple Language Support:
 
-With multiple language binding support coming to pravega clients, it will mean supporting PravegaSerializers wrappers in each of those languages. We use a simple encoding and leave the actual event serialization on underlying serializer for SchemaType. So as long as we have serializer either available in RUST or the higher layer language binding, we can support schema registry by building PravegaSerializer in the language of choice. 
-
-## Rule engine for schema validation
-Users may want to perform more semantic checks over and above compatibility checks at the time of registration of new schema. For this purpose we may provide a way for them to express these rules and run these validation rules for the schema against existing schemas for the stream. This can be a future direction which can provide benefit to users. 
+With multiple language binding support coming to pravega clients, it will mean supporting PravegaSerializers wrappers in each of those languages. We use a simple encoding and leave the actual event serialization on underlying serializer for SerializationFormat. So as long as we have serializer either available in RUST or the higher layer language binding, we can support schema registry by building PravegaSerializer in the language of choice. 
 
 ## Discarded Alternatives
 1. Building an avro only schema registry.
