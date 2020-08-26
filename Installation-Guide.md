@@ -26,6 +26,7 @@ Deploying schema registry locally
 The above will start the schema registry server listening on port 9092. 
 
 ### Using Schema Registry 
+--------------------------
 To learn about Schema Registry concepts, refer to the design proposal available [here](https://github.com/pravega/schema-registry/wiki/PDP-1:-Schema-Registry)
 Examples of REST APIs usage can be found [here](https://github.com/pravega/schema-registry/wiki/REST-API-Usage-Samples).
 Examples of Pravega applications using schema registry serializers can be found [here](https://github.com/pravega/schema-registry/wiki/Sample-Usage:-Pravega-Application)
