@@ -1,6 +1,7 @@
 Schema Registry Service provides a RESTful interface for storing and managing schemas under schema groups. Users create a named schema group under which they store and evolve the schemas according to desired compatibility policy. 
 
-Following are example usage of REST apis in schema registry
+REST API documentation could be found [here](https://github.com/pravega/schema-registry/wiki/REST-documentation)
+Following are example usage of REST apis in schema registry:
 
 #### Create a new Group
 ```
