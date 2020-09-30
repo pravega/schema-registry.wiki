@@ -1,6 +1,34 @@
 This document describes how Pravega Schema Registry is used with pravega application. To get an overview of proposal for schema registry, please refer to the design [proposal document](https://github.com/pravega/schema-registry/wiki/PDP-1:-Schema-Registry). 
 
+### Maven dependency
+Schema registry is available on maven central repository. In your application's pom file add a dependency on one of schema registry serializers. It comes in four flavours - avro, protobuf, json and a serializers artifact that has all of the above and support for custom formats. 
+The artifacts are available in both fat and lean jar options. For fat jars add the classifier `all`. 
+```
+ <dependency>
+        <groupId>io.pravega</groupId>
+            <artifactId>schemaregistry-serializers</artifactId>
+            <version>0.1.0</version>
+ </dependency>
+ <dependency>
+        <groupId>io.pravega</groupId>
+            <artifactId>schemaregistry-serializers-json</artifactId>
+            <version>0.1.0</version>
+ </dependency>
+ <dependency>
+        <groupId>io.pravega</groupId>
+            <artifactId>schemaregistry-serializers-avro</artifactId>
+            <version>0.1.0</version>
+ </dependency>
+ <dependency>
+        <groupId>io.pravega</groupId>
+            <artifactId>schemaregistry-serializers-protobuf</artifactId>
+            <version>0.1.0</version>
+ </dependency>
+```
+
 ### Sample 
+For trying out schema registry in pravega application, you may check out schema registry samples available with [pravega samples](https://github.com/pravega/pravega-samples). 
+
 Schema Registry comes with serializers for different serialization formats like avro protobuf and json. 
 These serializers hide away all the interaction and stamping of data with schema registry generated encoding identifiers. 
 All the interaction with schema registry service is transparent to the user. They merely need to provide the schema registry URL and instantiate a serializer. 
