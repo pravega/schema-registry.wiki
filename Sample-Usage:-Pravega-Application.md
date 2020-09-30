@@ -135,7 +135,7 @@ example serializer:
 
     // protobuf 
     ProtobufSchema<Protobuf.User> schema = ProtobufSchema.of(
-	                Protobuf.User.class, descriptorSet);
+	                Protobuf.User.class);
     Serializer<Protobuf.User> serializer = SerializerFactory.protobufSerializer(
 	                serializerConfig, schema);
 
@@ -200,7 +200,7 @@ All three of AvroSchema, ProtobufSchema and JSONSchema can be used for both type
 
     // protobuf 
     ProtobufSchema<Protobuf.Message1> schema = ProtobufSchema.of(
-	            Protobuf.Message1.class, descriptorSet);
+	            Protobuf.Message1.class);
     ProtobufSchema<DynamicMessage> schema = ProtobufSchema.of(
 	              "Protobuf.Message1", descriptorSet);
 
